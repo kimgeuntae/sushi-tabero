@@ -15,7 +15,7 @@
     </header>
     <section id="stage" class="stage" aria-label="Sushi bar game">
       <div id="scene" class="scene"></div>
-      <div class="shade"></div>
+      <div class="shade"></div><div class="spice-vignette"></div>
       <div id="hud" class="hud" hidden>
         <div class="hud-block"><small>SCORE</small><strong id="score">000000</strong></div>
         <div class="hud-block center"><small>COMBO</small><strong id="combo">0</strong></div>
@@ -29,8 +29,9 @@
         <div class="actions"><button id="start" class="primary">START GAME <span>↗</span></button><button id="how" class="secondary">HOW TO PLAY</button></div>
       </div>
       <div id="feedback" class="feedback" aria-live="polite"></div>
-      <div id="rhythm" class="rhythm" hidden><div id="beat-track" class="beat-track"></div><div class="beat-caption"><span id="tempo">88 BPM</span><span>SPACE TO EAT</span></div></div>
-      <div id="overlay" class="overlay" hidden><div class="dialog" id="dialog"></div></div>
+      <button id="tap" class="tap" hidden>SPACE · EAT</button>
+      <div id="rhythm" class="rhythm" hidden><div id="beat-track" class="beat-track"></div><div class="beat-caption"><span id="tempo">88 BPM</span><span id="cue">SPACE TO EAT</span></div></div>
+      <div id="overlay" class="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="Game dialog"></div></div>
     </section>
     <footer><span><b>●</b> EDOMAE SUSHIYA</span><span>SPACE <i>·</i> EAT &nbsp;&nbsp; ESC <i>·</i> PAUSE</span><span>ARCADE / 01</span></footer>
   </main>

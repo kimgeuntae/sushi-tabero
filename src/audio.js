@@ -1,6 +1,6 @@
 // All sounds are synthesized locally. The scheduler shares the game's beat times.
 export class Sound {
-  constructor() { this.enabled=true; this.ctx=null; }
+  constructor() { this.enabled=true; this.ctx=null; this.voices=new Set(); }
   async init() {
     try {
       const AudioContext=window.AudioContext || window.webkitAudioContext;
@@ -19,7 +19,12 @@ export class Sound {
     gain.gain.exponentialRampToValueAtTime(volume,t+0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001,t+duration);
     osc.connect(gain); gain.connect(c.destination); osc.start(t); osc.stop(t+duration+0.02);
-    osc.onended=()=>{osc.disconnect(); gain.disconnect();};
+    this.voices.add(osc);
+    osc.onended=()=>{this.voices.delete(osc); osc.disconnect(); gain.disconnect();};
+  }
+  stop() {
+    for (const voice of this.voices) { try { voice.stop(); } catch {} }
+    this.voices.clear();
   }
   beat(index, delay) {
     if (!this.ctx) return;
@@ -40,6 +45,11 @@ export class Sound {
     if (kind==='PERFECT') { this.tone(880,.12,'sine',.12,t); this.tone(1320,.14,'sine',.07,t+.055); }
     if (kind==='GOOD') this.tone(660,.13,'triangle',.1,t);
     if (kind==='MISS') this.tone(180,.22,'triangle',.12,t,75);
+    if (kind==='bite') {
+      this.tone(190,.065,'triangle',.11,t,85);
+      this.tone(480,.04,'square',.025,t+.035,210);
+    }
+    if (kind==='anger') this.tone(110,.32,'sawtooth',.065,t,55);
     if (kind==='wasabi') this.tone(360,.30,'sawtooth',.055,t,780);
   }
 }

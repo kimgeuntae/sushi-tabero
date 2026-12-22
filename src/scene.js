@@ -14,6 +14,7 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <linearGradient id="fish" x2="0" y2="1"><stop stop-color="#ffab77"/><stop offset=".55" stop-color="#ed6f4d"/><stop offset="1" stop-color="#bf4935"/></linearGradient>
   <radialGradient id="glow"><stop stop-color="#ffd889" stop-opacity=".52"/><stop offset="1" stop-color="#f9aa50" stop-opacity="0"/></radialGradient>
   <pattern id="lattice" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 0H42V42H0Z M21 0V42 M0 21H42" fill="none" stroke="#63442d" stroke-width="3"/></pattern>
+  <filter id="paper-grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
   <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
   <g id="rice" stroke="#563729" stroke-width="2.4"><path d="M-38 0 Q-39 -12 -25 -16 L24 -17 Q40 -11 38 2 L33 14 Q0 24 -33 13Z" fill="#f5e6c7"/><path d="M-31 6l5 4m7-3 5 5m7-4 4 5m8-5 5 4m8-7 5 3" stroke="#c6ad8d" stroke-width="1.6"/></g>
   <g id="topping"><path d="M-43 -9 Q-38 -24 -20 -25 Q7 -32 32 -22 Q43 -18 43 -7 L33 1 Q0 -7 -34 4Z" stroke="#563729" stroke-width="2.4"/><path d="M-27 -23l-8 19m21-23-8 20m23-22-8 19m22-17-7 17m20-12-6 14" fill="none" stroke="#ffddae" stroke-width="2.5" opacity=".8"/></g>
@@ -37,6 +38,7 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <path d="M682 226l-5 30 54 45 53-45-5-37Z" fill="url(#skin)"/>
   <path d="M653 246l28-9 50 57-32 33z M813 245l-30-8-52 57 32 33z" fill="#f9ecd1"/>
   <path d="M677 251l18 70 74 0 23-70 20 9-14 61 42 86H625l43-87-13-62z" fill="url(#apron)"/>
+  <path d="M690 267l8 35m88-35-8 35 M651 352l-10 36m196-36 10 36" fill="none" stroke="#77847a" stroke-width="2"/>
   <path d="M680 323q54 12 112 0m-120 59q61 10 132 0" stroke="#849086" stroke-width="2" fill="none"/>
   <path d="M656 142 Q646 131 645 151 Q645 178 662 183 M808 142 Q822 132 820 154 Q819 176 803 183" fill="url(#skin)"/>
   <path d="M660 111 Q674 82 729 82 Q795 82 807 118 L804 178 Q799 215 761 238 Q737 251 708 240 Q671 223 661 184Z" fill="url(#skin)"/>
@@ -47,25 +49,26 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <g fill="#302b24" stroke-width="2"><path d="M678 157q14-10 28 0-13 9-28 0z M752 157q15-10 29 0-14 9-29 0z" fill="#f7e2c1"/><ellipse cx="694" cy="157" rx="4" ry="6"/><ellipse cx="765" cy="157" rx="4" ry="6"/></g>
   <path d="M729 151l-8 26q7 5 15 0" fill="none" stroke="#a6654a" stroke-width="3"/>
   <path id="mouth" d="M709 204q19 8 39-1" fill="none" stroke="#774638" stroke-width="3"/>
-  <path d="M684 176l13 3m69 0 13-4 M706 222q23 11 45-1" fill="none" stroke="#a96b50" stroke-width="2"/>
-  <path d="M545 358q-12 14-7 32l70 14 35-18q-4-12-20-16l-28-4-23-13z M924 358q16 11 13 30l-75 16-34-17q4-12 19-16l26-5 25-13z" fill="url(#skin)"/>
-  <path d="M594 374l28 10m-34-3 27 10m256-17-28 10m33-3-28 10" fill="none" stroke="#a66a4e" stroke-width="2"/>
+  <path d="M684 176l13 3m69 0 13-4 M706 222q23 11 45-1 M669 166l8 4m111 0 8-4" fill="none" stroke="#a96b50" stroke-width="2"/>
+  <g id="chef-hands"><path d="M545 358q-12 14-7 32l70 14 35-18q-4-12-20-16l-28-4-23-13z M924 358q16 11 13 30l-75 16-34-17q4-12 19-16l26-5 25-13z" fill="url(#skin)"/>
+  <path d="M594 374l28 10m-34-3 27 10m256-17-28 10m33-3-28 10" fill="none" stroke="#a66a4e" stroke-width="2"/></g>
 </g>
 <path d="M0 388 Q600 375 1200 388 L1200 680H0Z" fill="url(#counter)" stroke="#6e432b" stroke-width="5"/>
 <path d="M0 405 Q600 392 1200 405" fill="none" stroke="#f6d59b" stroke-width="5"/>
 <g>${grain}</g>
 <path d="M0 658h1200v22H0z" fill="#89512f"/><path d="M0 657h1200" stroke="#f1bb7d" stroke-width="4"/>
-<g id="plate" transform="translate(735 492)">
+<g id="plate-position"><g id="plate" transform="translate(735 492)">
   <ellipse cy="20" rx="188" ry="24" fill="#533b29" opacity=".38" filter="url(#shadow)"/>
   <path d="M-187 -3 Q-181 -24 0 -27 Q181 -24 187 -3 L170 15 Q0 43 -170 15Z" fill="#536c66" stroke="#344943" stroke-width="3"/>
   <ellipse cy="-4" rx="187" ry="25" fill="#a6b3a0" stroke="#435b54" stroke-width="3"/>
   <ellipse cy="-4" rx="165" ry="17" fill="#879e90" stroke="#d3cfac" stroke-width="2"/>
   <g id="pieces"></g>
-</g>
+</g></g>
 <g id="hands" stroke="#694633" stroke-width="3" stroke-linejoin="round">
   <g id="hand-right"><path d="M1070 680l-22-44q-15-26-34-40l-27-20q-12-10-19-3-6 7 4 17l14 15-32-13q-15-6-20 3-4 8 9 15l35 22q10 9 17 48z" fill="url(#skin)"/><path d="M976 609l27 15m-17-23 23 17" fill="none" stroke="#a66a4e" stroke-width="2"/><path d="M1013 653l44-22 30 49h-68z" fill="#eee1c3"/></g>
   <g id="hand-left"><path d="M105 680l22-44q15-26 34-40l27-20q12-10 19-3 6 7-4 17l-14 15 32-13q15-6 20 3 4 8-9 15l-35 22q-10 9-17 48z" fill="url(#skin)"/><path d="M199 609l-27 15m17-23-23 17" fill="none" stroke="#a66a4e" stroke-width="2"/><path d="M162 653l-44-22-30 49h63z" fill="#eee1c3"/></g>
 </g>
+<rect width="1200" height="680" filter="url(#paper-grain)" opacity=".09" style="mix-blend-mode:multiply;pointer-events:none"/>
 </svg>`;
 }
 export function drawPlate(pieces, fake=false) {
@@ -81,4 +84,22 @@ export function expression(level) {
   ['M677 139q15 0 31 8','M752 147q17-9 32-9','M710 209q20-10 39 0'],
   ['M677 135l31 13','M752 148l32-14','M708 210q20-15 42 0']][level];
   ['#brow-l','#brow-r','#mouth'].forEach((id,i)=>document.querySelector(id).setAttribute('d',brows[i]));
+}
+
+export function animateBite(piece, count) {
+  const svg=document.querySelector('.scene svg');
+  const ns='http://www.w3.org/2000/svg';
+  const outer=document.createElementNS(ns,'g');
+  outer.setAttribute('transform','translate('+(600-(count-1)*45.5)+' 480)');
+  const moving=document.createElementNS(ns,'g');
+  const sushi=document.createElementNS(ns,'use');
+  sushi.setAttribute('href','#sushi'+piece.type);
+  moving.append(sushi); outer.append(moving); svg.append(outer);
+  if (!moving.animate) { outer.remove(); return; }
+  const animation=moving.animate([
+    {transform:'translate(0px, 0px) scale(1)',opacity:1},
+    {transform:'translate(0px, 55px) scale(1.12)',opacity:1,offset:.55},
+    {transform:'translate(0px, 205px) scale(1.5)',opacity:0}
+  ],{duration:290,easing:'ease-in-out'});
+  animation.onfinish=()=>outer.remove();
 }

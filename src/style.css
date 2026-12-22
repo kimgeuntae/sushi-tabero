@@ -74,3 +74,25 @@ footer i{font-style:normal;color:var(--red)}
 .results strong{float:right;color:#fff0d2}
 @media(max-width:700px){#app{padding:0 10px}.masthead{height:56px}.edition,footer span:last-child{display:none}.stage{height:clamp(450px,calc(100svh - 100px),650px)}.title-panel{left:5%;width:57%}.shade{background:linear-gradient(90deg,#261810e8,#2618109c 48%,transparent 80%)}h1{font-size:clamp(49px,10vw,76px)}.eyebrow{font-size:9px;letter-spacing:.08em}.title-panel p{font-size:13px}.primary,.secondary{padding:10px 12px;font-size:10px}.hud{top:8px;left:8px;right:8px;gap:4px}.hud-block,.anger{padding:7px}.rhythm{width:68%}footer{height:40px;font-size:8px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Keep the complete counter in view on landscape screens. */
+.stage{height:auto;aspect-ratio:1200/680;max-height:none}
+.stage.playing #chef,.stage.playing #plate-position{translate:-135px 0}
+.beat-track{position:relative}
+.beat-track::after{content:"";position:absolute;left:calc(var(--phase,0)*100%);top:-3px;width:3px;height:14px;background:#fff0b7;border-radius:2px;box-shadow:0 0 8px #ffc76a;pointer-events:none}
+.beat-caption{display:flex;gap:12px}
+.tap{display:none}
+@media(pointer:coarse){.stage.playing .tap:not([hidden]){display:block;position:absolute;right:12px;bottom:12px;padding:14px;border:1px solid #ffae79;border-radius:5px;background:#ef7650;color:#261710;font-weight:900;touch-action:manipulation}.rhythm{left:12px;transform:none;width:45%}}
+@media(min-width:541px) and (max-width:900px){.title-panel{width:45%}h1{font-size:clamp(48px,8vw,76px);margin:14px 0 8px}.title-panel p{margin:10px 0 14px;font-size:13px}.primary,.secondary{padding:10px 12px;min-height:36px}.japanese{font-size:19px}.eyebrow{font-size:9px}.hud{top:10px;left:10px;right:10px}.hud-block,.anger{padding:6px 9px}.rhythm{bottom:8px;padding:6px 10px}}
+@media(max-width:540px){.stage{aspect-ratio:auto;height:min(620px,calc(100svh - 100px));min-height:390px}.scene svg{width:100%;height:100%}.title-panel{top:auto;bottom:18px;left:6%;width:88%;transform:none}.shade{background:linear-gradient(0deg,#281a13 0%,#281a13e8 27%,#281a1370 51%,transparent 72%)}h1{font-size:clamp(44px,13vw,68px);margin:12px 0 7px;line-height:.9}h1 br{display:none}h1 em{margin-left:.12em}.title-panel p{margin:8px 0 12px}.japanese{font-size:17px}.eyebrow{font-size:9px}.stage.playing #chef,.stage.playing #plate-position{translate:-135px 0}.hud strong{font-size:20px}.hud small{font-size:8px}.anger{width:95px}.rhythm{bottom:8px;width:55%}.beat-caption{font-size:8px}.header-right{gap:4px}}
+.spice-vignette{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,transparent 38%,#e34332a6 100%)}
+.spicy .spice-vignette{animation:flush .4s ease-out}
+@keyframes flush{0%,100%{opacity:0}25%{opacity:1}}
+#cue{color:#ffd394}
+#app{width:100%;max-width:min(1480px,calc((100svh - 132px)*1.7647 + 60px));min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.stage{flex:none}
+#chef-hands{transform-box:fill-box;transform-origin:50% 0}
+.serve #chef-hands{animation:present .3s ease-out}
+@keyframes present{45%{transform:translateY(7px) scaleX(.94)}}
+.eat #hand-right{animation:reach .29s ease-in-out}
+@keyframes reach{0%,100%{transform:translate(0,0)}40%{transform:translate(-330px,-145px) rotate(-10deg)}70%{transform:translate(-210px,-65px) rotate(-6deg)}}
+@media(max-width:540px){#app{max-width:none}.masthead,footer{flex:none}}
