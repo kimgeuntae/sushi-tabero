@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211714">
+  <title>SUSHI TABERO! — 寿司食べろ！</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <main id="app">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark">寿</span><span>SUSHI TABERO<span class="brand-dot">.</span></span></div>
+      <div class="header-right"><span class="edition">EDOMAE RHYTHM ARCADE</span><button id="sound" class="sound" aria-label="Toggle sound" aria-pressed="true">♫ <span>SOUND ON</span></button></div>
+    </header>
+    <section id="stage" class="stage" aria-label="Sushi bar game">
+      <div id="scene" class="scene"></div>
+      <div class="shade"></div>
+      <div id="hud" class="hud" hidden>
+        <div class="hud-block"><small>SCORE</small><strong id="score">000000</strong></div>
+        <div class="hud-block center"><small>COMBO</small><strong id="combo">0</strong></div>
+        <div class="anger"><small>CHEF'S TEMPER</small><div class="meter"><i id="anger-fill"></i></div></div>
+      </div>
+      <div id="title" class="title-panel">
+        <div class="eyebrow"><span class="line"></span> THE EDOMAE COUNTER</div>
+        <h1>SUSHI<br><em>TABERO!</em></h1>
+        <div class="japanese">寿司食べろ！</div>
+        <p>One counter. One chef. One key.<br>Eat to the beat before the chef loses patience.</p>
+        <div class="actions"><button id="start" class="primary">START GAME <span>↗</span></button><button id="how" class="secondary">HOW TO PLAY</button></div>
+      </div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="rhythm" class="rhythm" hidden><div id="beat-track" class="beat-track"></div><div class="beat-caption"><span id="tempo">88 BPM</span><span>SPACE TO EAT</span></div></div>
+      <div id="overlay" class="overlay" hidden><div class="dialog" id="dialog"></div></div>
+    </section>
+    <footer><span><b>●</b> EDOMAE SUSHIYA</span><span>SPACE <i>·</i> EAT &nbsp;&nbsp; ESC <i>·</i> PAUSE</span><span>ARCADE / 01</span></footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+export const SETTINGS = { perfect: 0.085, good: 0.19, maxMiss: 3, maxAnger: 100, inputGap: 0.105 };
+export const bpmAt = seconds => Math.min(152, 88 + Math.floor(seconds / 20) * 8);
+export function judge(delta, beat, strict = false) {
+  const scale = Math.min(1, beat / (60 / 88)) * (strict ? 0.78 : 1);
+  const error = Math.abs(delta);
+  if (error <= SETTINGS.perfect * scale) return 'PERFECT';
+  if (error <= SETTINGS.good * scale) return 'GOOD';
+  return 'MISS';
+}
+export function initialState() {
+  return { score: 0, combo: 0, best: 0, perfect: 0, good: 0, miss: 0, eaten: 0, wasabi: 0, anger: 0, over: false };
+}
+export function record(state, result, spicy = false) {
+  if (state.over) return state;
+  if (result === 'MISS') {
+    state.miss++;
+    state.combo = 0;
+    state.anger = Math.min(100, state.anger + 35);
+  } else {
+    state[result === 'PERFECT' ? 'perfect' : 'good']++;
+    state.combo++;
+    state.best = Math.max(state.best, state.combo);
+    state.score += (result === 'PERFECT' ? 100 : 60) + Math.min(state.combo - 1, 20) * 10;
+    state.eaten++;
+    if (spicy) state.wasabi++;
+    state.anger = Math.max(0, state.anger - 3);
+  }
+  state.over = state.miss >= SETTINGS.maxMiss || state.anger >= SETTINGS.maxAnger;
+  return state;
+}
+export function makePattern(seconds, random = Math.random) {
+  const level = Math.floor(seconds / 20);
+  if (level >= 1 && random() < Math.min(0.26, 0.10 + level * 0.025)) return { fake: true, pieces: [] };
+  const roll = random();
+  const count = level === 0 ? (roll < 0.8 ? 1 : 2) : level === 1 ? (roll < 0.35 ? 1 : roll < 0.8 ? 2 : 3) : (roll < 0.15 ? 1 : roll < 0.48 ? 2 : 3);
+  return { fake: false, pieces: Array.from({ length: count }, () => ({ spicy: level >= 1 && random() < 0.18, type: Math.floor(random() * 4) })) };
+}
