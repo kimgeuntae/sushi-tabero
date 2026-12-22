@@ -2,6 +2,10 @@
 
 에도마에 스시야에서 음악에 맞춰 스시를 먹는 1인칭 브라우저 리듬 게임입니다. PC 키보드 조작을 우선하며 터치 화면에는 먹기 버튼을 표시합니다.
 
+## 바로 플레이
+
+[GitHub Pages에서 SUSHI TABERO! 플레이](https://kimgeuntae.github.io/sushi-tabero/)
+
 ## 실행
 
 Node.js 20 이상이 필요합니다. 외부 패키지 설치는 필요하지 않습니다.
