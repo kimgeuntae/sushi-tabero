@@ -33,14 +33,17 @@ export function railSceneMarkup() {
 }
 
 export function railPlateMarkup(plate) {
-  const radius=58+(plate.notes.length-1)*47.5;
+  const giant=plate.notes[0].kind==='giant';
+  const radius=giant?113:58+(plate.notes.length-1)*47.5;
   return '<g><ellipse cy="15" rx="'+radius+'" ry="19" fill="#33251a" opacity=".35"/>'+
     '<ellipse rx="'+radius+'" ry="25" fill="#536c66" stroke="#344943" stroke-width="3"/>'+
     '<ellipse cy="-4" rx="'+(radius-4)+'" ry="20" fill="#a6b3a0" stroke="#435b54" stroke-width="2"/>'+
     plate.notes.map((note,i)=>{
       const x=noteOffset(i,plate.notes.length);
       const icon=note.kind==='wasabi'?'wasabi':'sushi'+note.type;
-      return '<g data-note="'+i+'" transform="translate('+x+' -15)"><use href="#'+icon+'"/></g>';
+      const size=giant?' transform="scale(2.1)"':'';
+      const count=giant?'<text data-remaining="true" x="0" y="-67" text-anchor="middle" fill="#ffe2a0" stroke="#593721" stroke-width="3" paint-order="stroke" font-size="20" font-weight="900">×'+note.required+'</text>':'';
+      return '<g data-note="'+i+'" transform="translate('+x+' -15)"><use href="#'+icon+'"'+size+'/>'+count+'</g>';
     }).join('')+'</g>';
 }
 
@@ -55,12 +58,43 @@ export function railHand() {
   ],{duration:290,easing:'ease-in-out'});
 }
 
+export function shrinkGiant(element,note) {
+  const size=2.1-1.35*note.hits/note.required;
+  element.querySelector('use')?.setAttribute('transform','scale('+size+')');
+  const count=element.querySelector('[data-remaining]');
+  if (count) count.textContent='×'+(note.required-note.hits);
+}
+
+export function railCombo(combo) {
+  if (combo<2) return;
+  const ns='http://www.w3.org/2000/svg';
+  const layer=document.querySelector('#rail-effects');
+  layer.querySelector('[data-combo]')?.remove();
+  const text=document.createElementNS(ns,'text');
+  text.setAttribute('data-combo','true');
+  text.setAttribute('x','260'); text.setAttribute('y','401');
+  text.setAttribute('text-anchor','middle');
+  text.setAttribute('fill','#fff1bd');
+  text.setAttribute('stroke','#674125'); text.setAttribute('stroke-width','2');
+  text.setAttribute('paint-order','stroke');
+  text.setAttribute('font-size','22'); text.setAttribute('font-weight','900');
+  text.textContent=combo+' COMBO';
+  layer.append(text);
+  const animation=text.animate([
+    {transform:'translate(0,0)',opacity:.7},
+    {transform:'translate(0,-9px)',opacity:.55,offset:.6},
+    {transform:'translate(0,-18px)',opacity:0}
+  ],{duration:650,easing:'ease-out'});
+  animation.onfinish=()=>text.remove();
+}
+
 export function railFlight(note) {
   const ns='http://www.w3.org/2000/svg';
   const outer=document.createElementNS(ns,'g'), moving=document.createElementNS(ns,'g');
   const art=document.createElementNS(ns,'use');
   outer.setAttribute('transform','translate(260 455)');
   art.setAttribute('href','#sushi'+note.type);
+  if (note.kind==='giant') art.setAttribute('transform','scale(.45)');
   moving.append(art); outer.append(moving); document.querySelector('#rail-flight').append(outer);
   const animation=moving.animate([
     {transform:'translate(0,0)',opacity:1},
@@ -70,7 +104,7 @@ export function railFlight(note) {
 }
 
 // A centered hit releases two gold rings and a small spray of rice grains.
-export function railBurst() {
+export function railBurst(small=false) {
   const ns='http://www.w3.org/2000/svg';
   const group=document.createElementNS(ns,'g');
   group.setAttribute('transform','translate(260 455)');
@@ -85,13 +119,14 @@ export function railBurst() {
     group.append(ring);
     const animation=ring.animate([
       {transform:'scale(.55)',opacity:1},
-      {transform:reduced?'scale(1)':'scale(2.5)',opacity:0}
+      {transform:reduced?'scale(1)':small?'scale(1.4)':'scale(2.5)',opacity:0}
     ],{duration:360+i*80,easing:'ease-out'});
     if (i===1) animation.onfinish=()=>group.remove();
   }
   if (reduced) return;
-  for (let i=0;i<14;i++) {
-    const angle=i*Math.PI*2/14, distance=58+(i%3)*13;
+  const grains=small?5:14;
+  for (let i=0;i<grains;i++) {
+    const angle=i*Math.PI*2/grains, distance=(small?30:58)+(i%3)*(small?5:13);
     const grain=document.createElementNS(ns,'ellipse');
     grain.setAttribute('rx',i%2?'4':'6');
     grain.setAttribute('ry',i%2?'2':'2.5');

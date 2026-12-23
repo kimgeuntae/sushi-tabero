@@ -1,7 +1,7 @@
 import { initialState, record, SETTINGS } from './game.js';
 import { Sound } from './audio.js';
 import { sceneMarkup, drawPlate, expression, heatFace } from './scene.js';
-import { railPlateMarkup, railHand, railFlight, railBurst } from './rail-scene.js';
+import { railPlateMarkup, railHand, railFlight, railBurst, shrinkGiant, railCombo } from './rail-scene.js';
 import { RAIL, makeRailPhrase, railX, nearestNote, railBpm } from './rail.js';
 
 const $=id=>document.getElementById(id);
@@ -46,7 +46,7 @@ function title() {
 }
 function hud() {
   $('score').textContent=String(state.score).padStart(6,'0');
-  $('combo').textContent=state.combo;
+  $('eaten').textContent=state.eaten;
   $('anger-fill').style.width=state.anger+'%';
 }
 function flash(result) {
@@ -65,6 +65,7 @@ function score(result,wasabi=false) {
   if (mode!=='playing') return;
   record(state,result,wasabi);
   flash(result); sound.effect(result); hud();
+  if (result!=='MISS') railCombo(state.combo);
   if (result==='MISS') {
     reactionUntil=elapsed()+1.5;
     stage.classList.add('angry');
@@ -110,7 +111,7 @@ function pause() {
   } else if (mode==='paused') resume();
 }
 function how() {
-  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Watch the plates travel from the chef on the right toward the gold circle.</li><li>As each sushi crosses the circle, press SPACE or left click to eat it.</li><li>Let wasabi pass through the circle without pressing anything.</li><li>Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
+  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Watch the plates travel from the chef on the right toward the gold circle.</li><li>As each sushi crosses the circle, press SPACE or left click to eat it.</li><li>Let wasabi pass through the circle without pressing anything.</li><li>For giant sushi, tap repeatedly as it crosses the circle until the × count reaches zero.</li><li>Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
   $('close').onclick=closeDialog;
 }
 function addPlate(plate) {
@@ -130,7 +131,7 @@ function process(t) {
   while (events.length && events[0].time<=t && mode==='playing') {
     const event=events.shift();
     if (event.time+1e-7>=nextPhrase) {
-      const phrase=makeRailPhrase(event.time,event.length,event.time,state.combo);
+      const phrase=makeRailPhrase(event.time,event.length,event.time,state.eaten);
       plates.push(...phrase.plates);
       nextPhrase=phrase.next;
       // Schedule the first tap now and the remaining plate taps in advance.
@@ -161,13 +162,14 @@ function process(t) {
   if (mode==='playing') heatFace(Math.max(0,Math.min(1,(reactionUntil-t)/.5)));
 }
 function goodWindow(plate) {
+  if (plate.notes[0].kind==='giant') return Math.max(.25,Math.min(.42,plate.beat*.6));
   return SETTINGS.good*Math.min(1,plate.beat/(60/88));
 }
 function frame() {
   if (mode==='playing') {
     const t=elapsed();
     while (nextBeat<t+.12) {
-      const length=60/railBpm(state.combo);
+      const length=60/railBpm(state.eaten);
       events.push({time:nextBeat,index:beatIndex,length});
       sound.beat(beatIndex,nextBeat-t,length);
       nextBeat+=length; beatIndex++;
@@ -180,7 +182,9 @@ function frame() {
 function act() {
   if (mode!=='playing') return;
   const t=elapsed();
-  if (t-lastInput<SETTINGS.inputGap) return;
+  const candidate=nearestNote(plates,t);
+  const giantTap=candidate?.note.kind==='giant' && Math.abs(candidate.delta)<=goodWindow(candidate.plate);
+  if (t-lastInput<(giantTap ? .065 : SETTINGS.inputGap)) return;
   lastInput=t; process(t);
   if (mode!=='playing') return;
   railHand();
@@ -194,12 +198,22 @@ function act() {
     note.status='failed';
     sound.effect('bite'); plate.missed=true; score('MISS'); return;
   }
-  note.status='taken';
-  plate.element?.querySelector('[data-note="'+index+'"]')?.setAttribute('visibility','hidden');
+  const element=plate.element?.querySelector('[data-note="'+index+'"]');
+  if (note.kind==='giant') {
+    note.hits++;
+    if (note.hits>=note.required) {
+      note.status='taken';
+      element?.setAttribute('visibility','hidden');
+    } else if (element) shrinkGiant(element,note);
+  } else {
+    note.status='taken';
+    element?.setAttribute('visibility','hidden');
+  }
   stage.classList.remove('rail-hit'); void stage.offsetWidth; stage.classList.add('rail-hit');
   railFlight(note);
   const centered=Math.abs(delta)<=Math.min(.045,plate.beat*.07);
   if (centered) railBurst();
+  else if (note.kind==='giant') railBurst(true);
   sound.effect('echo'); sound.effect('bite',.045);
   score(centered?'PERFECT':'GOOD');
 }
