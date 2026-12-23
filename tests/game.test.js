@@ -42,5 +42,7 @@ test('patterns include early singles, later wasabi and empty plates',()=>{
   const p=makePattern(50,()=>.5);
   assert.equal(p.fake,false); assert.equal(p.pieces.length,3);
   const spicy=makePattern(25,(()=>{const values=[.9,.1,.1,.2];return ()=>values.shift()??.1;})());
-  assert.equal(spicy.pieces[0].spicy,true);
+  assert.equal(spicy.pieces[0].kind,'sushi');
+  assert.equal(spicy.pieces[1].kind,'wasabi');
+  assert.equal(spicy.pieces[2].kind,'sushi');
 });

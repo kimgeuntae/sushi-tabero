@@ -29,11 +29,13 @@
         <div class="actions"><button id="start" class="primary">START GAME <span>↗</span></button><button id="how" class="secondary">HOW TO PLAY</button></div>
       </div>
       <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div class="strike-bubble" aria-hidden="true">寿司食べろ!!!<small>SUSHI TABERO!!!</small></div>
       <button id="tap" class="tap" hidden>SPACE · EAT</button>
+      <button id="flick-tap" class="tap flick-tap" hidden>X · FLICK</button>
       <div id="rhythm" class="rhythm" hidden><div id="beat-track" class="beat-track"></div><div class="beat-caption"><span id="tempo">88 BPM</span><span id="cue">SPACE TO EAT</span></div></div>
       <div id="overlay" class="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="Game dialog"></div></div>
     </section>
-    <footer><span><b>●</b> EDOMAE SUSHIYA</span><span>SPACE <i>·</i> EAT &nbsp;&nbsp; ESC <i>·</i> PAUSE</span><span>ARCADE / 01</span></footer>
+    <footer><span><b>●</b> EDOMAE SUSHIYA</span><span>SPACE / LEFT <i>·</i> EAT &nbsp;&nbsp; X / RIGHT <i>·</i> FLICK &nbsp;&nbsp; ESC <i>·</i> PAUSE</span><span>ARCADE / 01</span></footer>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

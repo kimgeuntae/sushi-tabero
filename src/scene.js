@@ -18,6 +18,7 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
   <g id="rice" stroke="#563729" stroke-width="2.4"><path d="M-38 0 Q-39 -12 -25 -16 L24 -17 Q40 -11 38 2 L33 14 Q0 24 -33 13Z" fill="#f5e6c7"/><path d="M-31 6l5 4m7-3 5 5m7-4 4 5m8-5 5 4m8-7 5 3" stroke="#c6ad8d" stroke-width="1.6"/></g>
   <g id="topping"><path d="M-43 -9 Q-38 -24 -20 -25 Q7 -32 32 -22 Q43 -18 43 -7 L33 1 Q0 -7 -34 4Z" stroke="#563729" stroke-width="2.4"/><path d="M-27 -23l-8 19m21-23-8 20m23-22-8 19m22-17-7 17m20-12-6 14" fill="none" stroke="#ffddae" stroke-width="2.5" opacity=".8"/></g>
+  <g id="wasabi"><path d="M-31 3Q-30-7-20-10Q-19-21-9-22Q-2-39 8-26Q16-24 19-15Q31-10 32 2Q0 14-31 3Z" fill="#83a94c" stroke="#435e2d" stroke-width="2.5"/><path d="M-20-7q18 8 40-1 M-15-15q14 7 28 0 M-7-23q8 4 15 0 M-24 0q23 9 47-1" fill="none" stroke="#bad479" stroke-width="2.5" stroke-linecap="round"/></g>
   <g id="sushi0"><use href="#rice"/><use href="#topping" fill="url(#fish)"/></g>
   <g id="sushi1" stroke="#563729" stroke-width="2.4"><path d="M-35 -10 Q-38 -22 0 -25 Q38 -22 35 -10 L32 15 Q0 28 -32 14Z" fill="#344039"/><ellipse cy="-12" rx="35" ry="15" fill="#eee1c2"/><g fill="#ed7945" stroke="#c65c36" stroke-width="1">${Array.from({length:12},(_,i)=>'<circle cx="'+(-24+(i%4)*15+(Math.floor(i/4)%2)*3)+'" cy="'+(-18+Math.floor(i/4)*6)+'" r="5"/>').join('')}</g></g>
   <g id="sushi2"><use href="#rice"/><use href="#topping" fill="#dfcfb6"/></g>
@@ -42,6 +43,7 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <path d="M680 323q54 12 112 0m-120 59q61 10 132 0" stroke="#849086" stroke-width="2" fill="none"/>
   <path d="M656 142 Q646 131 645 151 Q645 178 662 183 M808 142 Q822 132 820 154 Q819 176 803 183" fill="url(#skin)"/>
   <path d="M660 111 Q674 82 729 82 Q795 82 807 118 L804 178 Q799 215 761 238 Q737 251 708 240 Q671 223 661 184Z" fill="url(#skin)"/>
+  <path class="heat-face" d="M660 111 Q674 82 729 82 Q795 82 807 118 L804 178 Q799 215 761 238 Q737 251 708 240 Q671 223 661 184Z" fill="#e44432" stroke="none"/>
   <path d="M660 144q-13-29 3-49 22-32 68-30 60-2 78 38 8 19-3 45l-9-32q-35 0-55-19-32 20-69 21z" fill="#33312a"/>
   <path d="M663 104q-8-14 1-38 66-27 137 2 10 20 4 40-70-17-142-4z" fill="#f0e3c4"/>
   <path d="M662 92q69-20 142 3 M675 70q57-18 114 1" stroke="#b8a98c" stroke-width="3" fill="none"/>
@@ -50,6 +52,7 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <path d="M729 151l-8 26q7 5 15 0" fill="none" stroke="#a6654a" stroke-width="3"/>
   <path id="mouth" d="M709 204q19 8 39-1" fill="none" stroke="#774638" stroke-width="3"/>
   <path d="M684 176l13 3m69 0 13-4 M706 222q23 11 45-1 M669 166l8 4m111 0 8-4" fill="none" stroke="#a96b50" stroke-width="2"/>
+  <g id="spatula" stroke="#684326" stroke-width="4" stroke-linejoin="round"><path d="M863 366l35-112 13 4-35 113z" fill="#bd8651"/><path d="M896 256q-8-24 4-53 9-19 27-13 21 6 19 27-1 28-32 47z" fill="#d9a768"/><path d="M909 244q-3-20 10-40m0 43q-1-16 13-34" fill="none" stroke="#ae7746" stroke-width="2"/></g>
   <g id="chef-hands"><path d="M545 358q-12 14-7 32l70 14 35-18q-4-12-20-16l-28-4-23-13z M924 358q16 11 13 30l-75 16-34-17q4-12 19-16l26-5 25-13z" fill="url(#skin)"/>
   <path d="M594 374l28 10m-34-3 27 10m256-17-28 10m33-3-28 10" fill="none" stroke="#a66a4e" stroke-width="2"/></g>
 </g>
@@ -71,10 +74,13 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
 <rect width="1200" height="680" filter="url(#paper-grain)" opacity=".09" style="mix-blend-mode:multiply;pointer-events:none"/>
 </svg>`;
 }
-export function drawPlate(pieces, fake=false) {
+export function drawPlate(pieces, fake=false, active=-1) {
   document.querySelector('#pieces').innerHTML = pieces.map((p,i) => {
+    if (!p) return '';
     const x=(i-(pieces.length-1)/2)*91;
-    return '<g transform="translate('+x+' -12)" class="piece"><use href="#sushi'+p.type+'"/>'+(p.spicy?'<path d="M-12 -25q7-15 19-4 10-8 16 5-15 8-35-1z" fill="#79a846" stroke="#506b31" stroke-width="2"/>':'')+'</g>';
+    const icon=p.kind==='wasabi'?'wasabi':'sushi'+p.type;
+    return '<g transform="translate('+x+' -12)" class="piece"><use href="#'+icon+'"/>'+
+      (i===active?'<path d="M-7 35l7-8 7 8z" fill="#ffe6a1" stroke="#744824" stroke-width="1.5"/>':'')+'</g>';
   }).join('');
   document.querySelector('#plate').classList.toggle('fake-plate',fake);
 }
@@ -86,20 +92,31 @@ export function expression(level) {
   ['#brow-l','#brow-r','#mouth'].forEach((id,i)=>document.querySelector(id).setAttribute('d',brows[i]));
 }
 
-export function animateBite(piece, count) {
+export function animateBite(piece, index, count, flick=false) {
   const svg=document.querySelector('.scene svg');
   const ns='http://www.w3.org/2000/svg';
   const outer=document.createElementNS(ns,'g');
-  outer.setAttribute('transform','translate('+(600-(count-1)*45.5)+' 480)');
+  outer.setAttribute('transform','translate('+(600+(index-(count-1)/2)*91)+' 480)');
   const moving=document.createElementNS(ns,'g');
   const sushi=document.createElementNS(ns,'use');
-  sushi.setAttribute('href','#sushi'+piece.type);
+  sushi.setAttribute('href',flick?'#wasabi':'#sushi'+piece.type);
   moving.append(sushi); outer.append(moving); svg.append(outer);
   if (!moving.animate) { outer.remove(); return; }
-  const animation=moving.animate([
+  const animation=moving.animate(flick?[
+    {transform:'translate(0px, 0px) scale(1)',opacity:1},
+    {transform:'translate(330px, -180px) rotate(180deg) scale(.8)',opacity:0}
+  ]:[
     {transform:'translate(0px, 0px) scale(1)',opacity:1},
     {transform:'translate(0px, 55px) scale(1.12)',opacity:1,offset:.55},
     {transform:'translate(0px, 205px) scale(1.5)',opacity:0}
   ],{duration:290,easing:'ease-in-out'});
   animation.onfinish=()=>outer.remove();
+}
+
+export function heatFace(amount) {
+  document.querySelector('.heat-face').style.opacity=String(amount*.55);
+  const left=document.querySelector('#brow-l'), right=document.querySelector('#brow-r'), mouth=document.querySelector('#mouth');
+  left.setAttribute('d','M677 '+(145-10*amount)+'q15 '+(-8+8*amount)+' 31 '+(-2+5*amount));
+  right.setAttribute('d','M752 '+(142+6*amount)+'q17 '+(-6-3*amount)+' 32 '+(3-11*amount));
+  mouth.setAttribute('d','M709 '+(204+6*amount)+'q19 '+(8-23*amount)+' 39 '+(-1+amount));
 }

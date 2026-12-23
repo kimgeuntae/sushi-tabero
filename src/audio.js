@@ -50,6 +50,7 @@ export class Sound {
       this.tone(480,.04,'square',.025,t+.035,210);
     }
     if (kind==='anger') this.tone(110,.32,'sawtooth',.065,t,55);
+    if (kind==='flick') this.tone(440,.18,'triangle',.1,t,1100);
     if (kind==='wasabi') this.tone(360,.30,'sawtooth',.055,t,780);
   }
 }

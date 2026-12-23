@@ -21,8 +21,8 @@ export function record(state, result, spicy = false) {
     state.combo++;
     state.best = Math.max(state.best, state.combo);
     state.score += (result === 'PERFECT' ? 100 : 60) + Math.min(state.combo - 1, 20) * 10;
-    state.eaten++;
     if (spicy) state.wasabi++;
+    else state.eaten++;
     state.anger = Math.max(0, state.anger - 3);
   }
   state.over = state.miss >= SETTINGS.maxMiss || state.anger >= SETTINGS.maxAnger;
@@ -33,5 +33,15 @@ export function makePattern(seconds, random = Math.random) {
   if (level >= 1 && random() < Math.min(0.26, 0.10 + level * 0.025)) return { fake: true, pieces: [] };
   const roll = random();
   const count = level === 0 ? (roll < 0.8 ? 1 : 2) : level === 1 ? (roll < 0.35 ? 1 : roll < 0.8 ? 2 : 3) : (roll < 0.15 ? 1 : roll < 0.48 ? 2 : 3);
-  return { fake: false, pieces: Array.from({ length: count }, () => ({ spicy: level >= 1 && random() < 0.18, type: Math.floor(random() * 4) })) };
+  // Wasabi appears between two sushi pieces on the same plate.
+  if (level >= 1 && random() < 0.24) {
+    return { fake: false, pieces: [
+      { kind: 'sushi', type: Math.floor(random() * 4) },
+      { kind: 'wasabi' },
+      { kind: 'sushi', type: Math.floor(random() * 4) }
+    ] };
+  }
+  return { fake: false, pieces: Array.from({ length: count }, () => ({
+    kind: 'sushi', type: Math.floor(random() * 4)
+  })) };
 }
