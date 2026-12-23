@@ -137,3 +137,24 @@ footer i{font-style:normal;color:var(--red)}
   from{transform:translate(35px,-75px) scale(.94);opacity:.4}
   to{transform:translate(0,0) scale(1);opacity:1}
 }
+#rail-scene{display:none}
+.stage.playing #title-scene{display:none}
+.stage.playing #rail-scene{display:inline}
+.stage.playing #chef{translate:none}
+.stage.playing .shade{background:linear-gradient(180deg,#21130e60,transparent 20%,transparent 85%,#21130e30)}
+.hud .center{position:absolute;top:calc(100% + 8px);left:0;text-align:left;min-width:72px}
+#rail-chef-hand{opacity:0;pointer-events:none}
+.rail-place #rail-chef-hand{animation:rail-hand-show .36s ease-out}
+@keyframes rail-hand-show{0%,100%{opacity:0}20%,65%{opacity:1}}
+.rail-place .rail-hand-reach{animation:rail-hand-reach .36s ease-out}
+@keyframes rail-hand-reach{0%,100%{transform:translate(0,-45px)}55%{transform:translate(0,0)}}
+.rail-hit #rail-target ellipse{animation:target-hit .2s ease-out}
+@keyframes target-hit{0%{fill-opacity:.55;stroke:#fff4c3}100%{fill-opacity:.07;stroke:#ffd47b}}
+@media(max-width:540px){
+  .stage.playing{height:auto;min-height:0;aspect-ratio:1200/680}
+  .stage.playing .hud{top:4px;left:4px;right:4px}
+  .stage.playing .hud-block,.stage.playing .anger{padding:3px 5px}
+  .stage.playing .hud strong{font-size:13px}
+  .stage.playing .hud small{font-size:7px}
+  .stage.playing .hud .center{top:calc(100% + 3px)}
+}

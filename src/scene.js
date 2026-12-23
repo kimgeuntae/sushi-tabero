@@ -1,3 +1,4 @@
+import { railSceneMarkup } from './rail-scene.js';
 const slats = Array.from({length:36}, (_,i) => '<path d="M'+i*36+' 0v370" stroke="#38231b" stroke-width="3" opacity=".55"/><path d="M'+(i*36+5)+' 0v370" stroke="#c38a54" opacity=".28"/>').join('');
 const grain = Array.from({length:32}, (_,i) => {
   const y=427+i*8;
@@ -29,7 +30,9 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <g id="sushi1" stroke="#563729" stroke-width="2.4"><path d="M-35 -10 Q-38 -22 0 -25 Q38 -22 35 -10 L32 15 Q0 28 -32 14Z" fill="#344039"/><ellipse cy="-12" rx="35" ry="15" fill="#eee1c2"/><g fill="#ed7945" stroke="#c65c36" stroke-width="1">${Array.from({length:12},(_,i)=>'<circle cx="'+(-24+(i%4)*15+(Math.floor(i/4)%2)*3)+'" cy="'+(-18+Math.floor(i/4)*6)+'" r="5"/>').join('')}</g></g>
   <g id="sushi2"><use href="#rice"/><use href="#topping" fill="#dfcfb6"/></g>
   <g id="sushi3"><use href="#rice"/><use href="#topping" fill="#e5b95e"/></g>
+  <pattern id="rail-tread" width="36" height="80" patternUnits="userSpaceOnUse"><rect width="36" height="80" fill="#53615c"/><path d="M1 0v80 M5 0v80" stroke="#303c37" stroke-width="3"/><path d="M9 0v80" stroke="#879187" stroke-width="2"/></pattern>
 </defs>
+<g id="title-scene">
 <rect width="1200" height="430" fill="url(#wall)"/>
 <rect width="1200" height="360" fill="url(#lattice)" opacity=".76"/>
 <g>${slats}</g>
@@ -79,7 +82,7 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <g id="hand-left"><path d="M105 680l22-44q15-26 34-40l27-20q12-10 19-3 6 7-4 17l-14 15 32-13q15-6 20 3 4 8-9 15l-35 22q-10 9-17 48z" fill="url(#skin)"/><path d="M199 609l-27 15m17-23-23 17" fill="none" stroke="#a66a4e" stroke-width="2"/><path d="M162 653l-44-22-30 49h63z" fill="#eee1c3"/></g>
 </g>
 <rect width="1200" height="680" filter="url(#paper-grain)" opacity=".09" style="mix-blend-mode:multiply;pointer-events:none"/>
-</svg>`;
+</g>${railSceneMarkup()}</svg>`;
 }
 export function drawPlate(pieces, fake=false, active=-1) {
   document.querySelector('#pieces').innerHTML = pieces.map((p,i) => {
