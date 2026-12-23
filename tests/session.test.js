@@ -74,7 +74,7 @@ test('mixed plate supports flick then eat, and throwing sushi reddens the chef',
     setAttribute(){}
     remove(){}
     focus(){}
-    animate(frames){motions.push(frames);return {};}
+    animate(frames){motions.push(frames);return {cancel(){}};}
   }
   function get(id){
     if(!elements.has(id)){const el=new Element();el.id=id;elements.set(id,el);}
@@ -117,7 +117,7 @@ test('mixed plate supports flick then eat, and throwing sushi reddens the chef',
         targets=fresh.map(e=>e.at+4*beat);
         index=0; phraseMixed=false;
       }
-      if(index>=targets.length || time<targets[index] || get('phase-cue').textContent!=='YOUR TURN') continue;
+      if(index>=targets.length || time<targets[index] || !get('stage').classList.contains('responding')) continue;
       const hasWasabi=get('#pieces').innerHTML.includes('href="#wasabi"');
       if(index===0) phraseMixed=hasWasabi;
       mixed ||= phraseMixed;

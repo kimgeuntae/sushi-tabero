@@ -128,3 +128,12 @@ footer i{font-style:normal;color:var(--red)}
   30%{transform:translate(-320px,-135px) rotate(-18deg)}
   55%{transform:translate(-150px,-170px) rotate(20deg)}
 }
+
+/* Keep the chef's face clear of the score and combo. */
+.hud .center{position:absolute;top:calc(100% + 8px);left:0;text-align:left;min-width:72px}
+.stage.playing #service-position{translate:-135px 0}
+.plate-arrive #plate-arrival{animation:plate-arrival .22s ease-in}
+@keyframes plate-arrival{
+  from{transform:translate(35px,-75px) scale(.94);opacity:.4}
+  to{transform:translate(0,0) scale(1);opacity:1}
+}

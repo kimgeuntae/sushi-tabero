@@ -18,6 +18,12 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
   <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
   <g id="rice" stroke="#563729" stroke-width="2.4"><path d="M-38 0 Q-39 -12 -25 -16 L24 -17 Q40 -11 38 2 L33 14 Q0 24 -33 13Z" fill="#f5e6c7"/><path d="M-31 6l5 4m7-3 5 5m7-4 4 5m8-5 5 4m8-7 5 3" stroke="#c6ad8d" stroke-width="1.6"/></g>
   <g id="topping"><path d="M-43 -9 Q-38 -24 -20 -25 Q7 -32 32 -22 Q43 -18 43 -7 L33 1 Q0 -7 -34 4Z" stroke="#563729" stroke-width="2.4"/><path d="M-27 -23l-8 19m21-23-8 20m23-22-8 19m22-17-7 17m20-12-6 14" fill="none" stroke="#ffddae" stroke-width="2.5" opacity=".8"/></g>
+  <g id="service-hand-art" stroke="#684633" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M828 337q23 5 35 22l-52 64-29-21z" fill="url(#coat)"/>
+    <path d="M791 394l25 20-10 13-25-20z" fill="#f4e5c7"/>
+    <path d="M785 405q-12 3-24 13l-22 19q-6 6-1 10 5 3 12-3l12-9-11 15q-4 6 1 9 5 3 10-4l13-15q11-5 20-16l10-8z" fill="url(#skin)"/>
+    <path d="M760 435l13-10m-8 17 13-11" fill="none" stroke="#a66a4e" stroke-width="2"/>
+  </g>
   <g id="wasabi"><path d="M-31 3Q-30-7-20-10Q-19-21-9-22Q-2-39 8-26Q16-24 19-15Q31-10 32 2Q0 14-31 3Z" fill="#83a94c" stroke="#435e2d" stroke-width="2.5"/><path d="M-20-7q18 8 40-1 M-15-15q14 7 28 0 M-7-23q8 4 15 0 M-24 0q23 9 47-1" fill="none" stroke="#bad479" stroke-width="2.5" stroke-linecap="round"/></g>
   <g id="sushi0"><use href="#rice"/><use href="#topping" fill="url(#fish)"/></g>
   <g id="sushi1" stroke="#563729" stroke-width="2.4"><path d="M-35 -10 Q-38 -22 0 -25 Q38 -22 35 -10 L32 15 Q0 28 -32 14Z" fill="#344039"/><ellipse cy="-12" rx="35" ry="15" fill="#eee1c2"/><g fill="#ed7945" stroke="#c65c36" stroke-width="1">${Array.from({length:12},(_,i)=>'<circle cx="'+(-24+(i%4)*15+(Math.floor(i/4)%2)*3)+'" cy="'+(-18+Math.floor(i/4)*6)+'" r="5"/>').join('')}</g></g>
@@ -60,13 +66,14 @@ return `<svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="i
 <path d="M0 405 Q600 392 1200 405" fill="none" stroke="#f6d59b" stroke-width="5"/>
 <g>${grain}</g>
 <path d="M0 658h1200v22H0z" fill="#89512f"/><path d="M0 657h1200" stroke="#f1bb7d" stroke-width="4"/>
-<g id="plate-position"><g id="plate" transform="translate(735 492)">
+<g id="plate-position"><g id="plate-arrival"><g id="plate" transform="translate(735 492)">
   <ellipse cy="20" rx="188" ry="24" fill="#533b29" opacity=".38" filter="url(#shadow)"/>
   <path d="M-187 -3 Q-181 -24 0 -27 Q181 -24 187 -3 L170 15 Q0 43 -170 15Z" fill="#536c66" stroke="#344943" stroke-width="3"/>
   <ellipse cy="-4" rx="187" ry="25" fill="#a6b3a0" stroke="#435b54" stroke-width="3"/>
   <ellipse cy="-4" rx="165" ry="17" fill="#879e90" stroke="#d3cfac" stroke-width="2"/>
   <g id="pieces"></g>
-</g></g>
+</g></g></g>
+<g id="service-position" pointer-events="none"></g>
 <g id="hands" stroke="#694633" stroke-width="3" stroke-linejoin="round">
   <g id="hand-right"><path d="M1070 680l-22-44q-15-26-34-40l-27-20q-12-10-19-3-6 7 4 17l14 15-32-13q-15-6-20 3-4 8 9 15l35 22q10 9 17 48z" fill="url(#skin)"/><path d="M976 609l27 15m-17-23 23 17" fill="none" stroke="#a66a4e" stroke-width="2"/><path d="M1013 653l44-22 30 49h-68z" fill="#eee1c3"/></g>
   <g id="hand-left"><path d="M105 680l22-44q15-26 34-40l27-20q12-10 19-3 6 7-4 17l-14 15 32-13q15-6 20 3 4 8-9 15l-35 22q-10 9-17 48z" fill="url(#skin)"/><path d="M199 609l-27 15m17-23-23 17" fill="none" stroke="#a66a4e" stroke-width="2"/><path d="M162 653l-44-22-30 49h63z" fill="#eee1c3"/></g>
@@ -123,4 +130,28 @@ export function heatFace(amount) {
   left.setAttribute('d','M677 '+(145-10*amount)+'q15 '+(-8+8*amount)+' 31 '+(-2+5*amount));
   right.setAttribute('d','M752 '+(142+6*amount)+'q17 '+(-6-3*amount)+' 32 '+(3-11*amount));
   mouth.setAttribute('d','M709 '+(204+6*amount)+'q19 '+(8-23*amount)+' 39 '+(-1+amount));
+}
+
+// Each hand travels to its own slot, releases the piece, and withdraws.
+export function animateService(index, count, secondsUntilPlace, beat) {
+  if (secondsUntilPlace<=0) return null;
+  const ns='http://www.w3.org/2000/svg';
+  const hand=document.createElementNS(ns,'g');
+  const art=document.createElementNS(ns,'use');
+  art.setAttribute('href','#service-hand-art');
+  hand.append(art);
+  document.querySelector('#service-position').append(hand);
+  const x=(index-(count-1)/2)*91;
+  const lead=Math.min(.28,beat*.65,secondsUntilPlace);
+  const retreat=Math.min(.16,beat*.27);
+  const duration=lead+retreat;
+  if (!hand.animate) { hand.remove(); return null; }
+  const animation=hand.animate([
+    {transform:'translate('+(x+65)+'px, -105px)',opacity:0},
+    {transform:'translate('+(x+35)+'px, -68px)',opacity:1,offset:Math.min(.25,lead/duration*.5)},
+    {transform:'translate('+x+'px, 0px)',opacity:1,offset:lead/duration},
+    {transform:'translate('+(x+55)+'px, -90px)',opacity:0}
+  ],{duration:duration*1000,delay:Math.max(0,(secondsUntilPlace-lead)*1000),easing:'linear'});
+  animation.onfinish=()=>hand.remove();
+  return {cancel(){animation.cancel();hand.remove();}};
 }

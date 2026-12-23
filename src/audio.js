@@ -95,7 +95,12 @@ export class Sound {
   effect(kind, delay=0) {
     if (!this.ctx) return;
     const t=this.ctx.currentTime+Math.max(0,delay);
-    if (kind==='serve') {
+    if (kind==='plate') {
+      this.click(t,2700,.16);
+      this.tone(780,.16,'sine',.12,t,510);
+      this.tone(310,.09,'triangle',.09,t,160);
+    }
+    if (kind==='serve' || kind==='echo') {
       // A short wooden tap for each individual piece landing on the plate.
       this.click(t,1900,.24);
       this.tone(520,.065,'triangle',.19,t,210);
