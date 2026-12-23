@@ -1,4 +1,4 @@
-export const SETTINGS = { perfect: 0.085, good: 0.19, maxMiss: 3, maxAnger: 100, inputGap: 0.105 };
+export const SETTINGS = { perfect: 0.085, good: 0.19, maxAnger: 100, angerPerMiss: 35, inputGap: 0.105 };
 export const bpmAt = seconds => Math.min(152, 88 + Math.floor(seconds / 20) * 8);
 export function judge(delta, beat, strict = false) {
   const scale = Math.min(1, beat / (60 / 88)) * (strict ? 0.78 : 1);
@@ -15,7 +15,7 @@ export function record(state, result, spicy = false) {
   if (result === 'MISS') {
     state.miss++;
     state.combo = 0;
-    state.anger = Math.min(100, state.anger + 35);
+    state.anger = Math.min(SETTINGS.maxAnger, state.anger + SETTINGS.angerPerMiss);
   } else {
     state[result === 'PERFECT' ? 'perfect' : 'good']++;
     state.combo++;
@@ -25,7 +25,7 @@ export function record(state, result, spicy = false) {
     else state.eaten++;
     state.anger = Math.max(0, state.anger - 3);
   }
-  state.over = state.miss >= SETTINGS.maxMiss || state.anger >= SETTINGS.maxAnger;
+  state.over = state.anger >= SETTINGS.maxAnger;
   return state;
 }
 export function makePattern(seconds, random = Math.random) {

@@ -23,9 +23,9 @@ test('successful bites score, build combo and track wasabi',()=>{
   record(s,'PERFECT'); assert.equal(s.anger,32);
 });
 
-test('three misses end service and subsequent input cannot score',()=>{
+test('full temper ends service and subsequent input cannot score',()=>{
   const s=initialState();
-  for(let i=0;i<SETTINGS.maxMiss;i++) record(s,'MISS');
+  for(let i=0;i<Math.ceil(SETTINGS.maxAnger/SETTINGS.angerPerMiss);i++) record(s,'MISS');
   assert.equal(s.over,true); assert.equal(s.anger,100);
   record(s,'PERFECT'); assert.equal(s.score,0); assert.equal(s.eaten,0);
   assert.equal(initialState().over,false);

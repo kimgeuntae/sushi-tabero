@@ -48,6 +48,8 @@ function hud() {
   $('score').textContent=String(state.score).padStart(6,'0');
   $('eaten').textContent=state.eaten;
   $('anger-fill').style.width=state.anger+'%';
+  $('temper-meter').setAttribute('aria-valuenow',String(state.anger));
+  $('temper-meter').classList.toggle('full',state.anger>=SETTINGS.maxAnger);
 }
 function flash(result) {
   const el=$('feedback');
@@ -56,7 +58,7 @@ function flash(result) {
 }
 function finish() {
   frozen=elapsed(); mode='over'; sound.stop(); sound.effect('anger'); heatFace(1);
-  showDialog('<small>END OF SERVICE</small><h2>GAME OVER</h2><p>“The rhythm, please!”</p><div class="results">'+
+  showDialog('<small>END OF SERVICE</small><h2>GAME OVER</h2><p>“The chef’s temper is full!”</p><div class="results">'+
     [['Total Score',state.score],['Highest Combo',state.best],['Perfect',state.perfect],['Good',state.good],['Miss',state.miss],['Sushi Eaten',state.eaten],['Wasabi Avoided',state.avoided]].map(([label,value])=>'<div>'+label+' <strong>'+value+'</strong></div>').join('')+
     '</div><div class="actions"><button class="primary" id="retry">RETRY</button><button class="secondary" id="back">TITLE</button></div>');
   $('retry').onclick=start; $('back').onclick=title;
@@ -111,7 +113,7 @@ function pause() {
   } else if (mode==='paused') resume();
 }
 function how() {
-  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Watch the plates travel from the chef on the right toward the gold circle.</li><li>As each sushi crosses the circle, press SPACE or left click to eat it.</li><li>Let wasabi pass through the circle without pressing anything.</li><li>For giant sushi, tap repeatedly as it crosses the circle until the × count reaches zero.</li><li>Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
+  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Watch the plates travel from the chef on the right toward the gold circle.</li><li>As each sushi crosses the circle, press SPACE or left click to eat it.</li><li>Let wasabi pass through the circle without pressing anything.</li><li>For giant sushi, tap repeatedly as it crosses the circle until the × count reaches zero.</li><li>When the chef’s temper reaches 100%, the game ends. Accurate hits reduce it. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
   $('close').onclick=closeDialog;
 }
 function addPlate(plate) {
