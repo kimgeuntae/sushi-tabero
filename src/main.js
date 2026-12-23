@@ -1,4 +1,4 @@
-import { initialState, record, judge, makePattern, bpmAt, SETTINGS } from './game.js';
+import { initialState, record, judge, makePattern, bpmAt, SETTINGS, rhythmOffsets } from './game.js';
 import { Sound } from './audio.js';
 import { sceneMarkup, drawPlate, expression, animateBite, heatFace } from './scene.js';
 
@@ -28,6 +28,7 @@ function resetScene() {
   stage.className='stage';
   $('title').hidden=false; $('hud').hidden=true; $('rhythm').hidden=true; $('tap').hidden=true; $('flick-tap').hidden=true;
   $('feedback').className='feedback';
+  $('phase-cue').hidden=true;
   heatFace(0);
   drawPlate([{type:0},{type:1}],false); expression(0);
 }
@@ -69,12 +70,13 @@ async function start() {
   if (mode==='loading') return;
   closeDialog();
   mode='loading';
-  await sound.init();
+  const audioReady=await sound.init();
+  updateSoundButton(audioReady);
   state=initialState(); pattern=null; cursor=0; activeSince=0; nextServeAt=0; frozen=0;
   clearTimeout(strikeTimer); heatFace(0);
   nextBeat=.15; beatIndex=0; events=[]; lastBeat=-1; lastInput=-Infinity; lastBeatTime=0; beatLength=60/88;
   stage.className='stage playing';
-  $('title').hidden=true; $('hud').hidden=false; $('rhythm').hidden=false; $('tap').hidden=false; $('flick-tap').hidden=false;
+  $('title').hidden=true; $('hud').hidden=false; $('rhythm').hidden=false; $('phase-cue').hidden=false; $('tap').hidden=false; $('flick-tap').hidden=false;
   drawPlate([]); updateHud();
   origin=now(); mode='playing';
 }
@@ -85,12 +87,16 @@ function pause() {
     $('resume').onclick=resume; $('quit').onclick=title;
   } else if (mode==='paused') resume();
 }
-function resume() {
+async function resume() {
+  const ready=await sound.init();
+  updateSoundButton(ready);
+  if (mode!=='paused') return;
   origin=now()-frozen; mode='playing'; closeDialog();
   for (const event of events) sound.beat(event.index,event.time-frozen);
+  schedulePlacements(frozen);
 }
 function how() {
-  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Follow the gold marker from left to right. SPACE or left click eats sushi.</li><li>When the marker reaches plain wasabi, press X or right click to flick it away.</li><li>Act on the beat for a PERFECT or GOOD. Each plate gives you one second of calm, then the chef grows impatient. At three seconds the chef strikes.</li><li>Leave empty plates alone. Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
+  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Listen while the chef places each piece. When YOUR TURN appears, repeat the same rhythm with SPACE or left click.</li><li>When the marker reaches plain wasabi, press X or right click to flick it away.</li><li>Act on the beat for a PERFECT or GOOD. The response gives you one second of calm, then the chef grows impatient. At three seconds the chef strikes.</li><li>Leave empty plates alone. Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
   $('close').onclick=closeDialog;
 }
 function resolvePlate(t) {
@@ -111,25 +117,55 @@ function strike() {
     for (const event of events) sound.beat(event.index,event.time-frozen);
   },950);
 }
+function schedulePlacements(t) {
+  if (!pattern || pattern.fake) return;
+  for (let i=0;i<pattern.placeTimes.length;i++) {
+    const at=pattern.placeTimes[i];
+    if (at>=t) sound.effect('serve',at-t);
+  }
+}
+function beginPhrase(event) {
+  pattern=makePattern(event.time);
+  cursor=0;
+  activeSince=event.time;
+  const length=event.length;
+  const offsets=pattern.fake?[]:rhythmOffsets(pattern.pieces.length,Math.floor(event.time/20));
+  pattern.placeTimes=offsets.map(offset=>event.time+offset*length);
+  pattern.responseStart=event.time+4*length;
+  pattern.targets=pattern.placeTimes.map(at=>at+4*length);
+  pattern.shown=0;
+  pattern.responding=false;
+  drawPlate([],pattern.fake);
+  if (pattern.fake) sound.effect('serve');
+  else schedulePlacements(event.time);
+  updateHud();
+}
 function process(t) {
   while (events.length && events[0].time<=t && mode==='playing') {
     const event=events.shift();
     lastBeat=event.index; lastBeatTime=event.time; beatLength=event.length;
     [...$('beat-track').children].forEach((el,i)=>el.classList.toggle('active',i===lastBeat%4));
     $('tempo').textContent=Math.round(60/event.length)+' BPM';
-    if (!pattern && event.time>=nextServeAt) {
-      pattern=makePattern(event.time); cursor=0; activeSince=event.time;
-      drawPlate(pattern.pieces,pattern.fake,pattern.fake?-1:0);
-      stage.classList.remove('serve'); void stage.offsetWidth; stage.classList.add('serve');
-      sound.effect('serve'); updateHud();
-    }
+    if (!pattern && event.time>=nextServeAt) beginPhrase(event);
   }
   if (!pattern || mode!=='playing') return;
-  const age=t-activeSince;
   if (pattern.fake) {
-    if (age>=beatLength*2) resolvePlate(t);
+    $('phase-cue').textContent='WAIT';
+    if (t>=pattern.responseStart) resolvePlate(t);
     return;
   }
+  let shown=0;
+  while (shown<pattern.placeTimes.length && pattern.placeTimes[shown]<=t) shown++;
+  const responding=t>=pattern.responseStart-SETTINGS.perfect*Math.min(1,(pattern.responseStart-activeSince)/4/(60/88));
+  if (shown!==pattern.shown || responding!==pattern.responding) {
+    pattern.shown=shown;
+    pattern.responding=responding;
+    stage.classList.remove('serve'); void stage.offsetWidth; stage.classList.add('serve');
+    drawPlate(pattern.pieces.map((p,i)=>i<shown && i>=cursor?p:null),false,responding?cursor:-1);
+  }
+  $('phase-cue').textContent=responding?'YOUR TURN':'LISTEN';
+  if (!responding) return;
+  const age=t-pattern.responseStart;
   heatFace(Math.max(0,Math.min(1,(age-1)/2)));
   if (age>=3) strike();
 }
@@ -146,7 +182,7 @@ function frame() {
     const phase=Math.max(0,Math.min(1,(t-lastBeatTime)/beatLength));
     $('beat-track').style.setProperty('--phase',phase);
     const item=pattern?.pieces[cursor];
-    $('cue').textContent=pattern?.fake?'WAIT · FAKE':!item?'LISTEN':item.kind==='wasabi'?'X / RIGHT · FLICK':'SPACE / LEFT · EAT';
+    $('cue').textContent=pattern?.fake?'WAIT · FAKE':!pattern?'LISTEN':!pattern.responding?'WATCH THE CHEF':!item?'LISTEN':item.kind==='wasabi'?'X / RIGHT · FLICK':'SPACE / LEFT · EAT';
   }
   requestAnimationFrame(frame);
 }
@@ -154,24 +190,33 @@ function act(flick=false) {
   if (mode!=='playing') return;
   const t=elapsed();
   if (t-lastInput<SETTINGS.inputGap) return;
-  lastInput=t; process(t);
+  lastInput=t;
+  process(t);
   if (mode!=='playing') return;
   const item=pattern?.pieces[cursor];
-  if (!item || pattern.fake || (item.kind==='wasabi')!==flick) { score('MISS'); return; }
-  const distance=Math.min(Math.abs(t-lastBeatTime),Math.abs(lastBeatTime+beatLength-t));
-  const judged=judge(distance,beatLength);
-  const result=judged==='MISS'?'GOOD':judged;
+  if (!pattern || pattern.fake || !pattern.responding || !item || (item.kind==='wasabi')!==flick) {
+    score('MISS');
+    return;
+  }
+  const result=judge(t-pattern.targets[cursor],pattern.placeTimes.length>1
+    ? (pattern.responseStart-activeSince)/4 : beatLength);
   animateBite(item,cursor,pattern.pieces.length,flick);
   sound.effect(flick?'flick':'bite');
   const motion=flick?'flick':'eat';
   stage.classList.remove(motion); void stage.offsetWidth; stage.classList.add(motion);
   cursor++;
   score(result,flick);
-  if (cursor>=pattern.pieces.length) { drawPlate([]); resolvePlate(t); }
-  else {
+  if (mode!=='playing') return;
+  if (cursor>=pattern.pieces.length) {
+    drawPlate([]);
+    resolvePlate(t);
+  } else {
     drawPlate(pattern.pieces.map((p,i)=>i<cursor?null:p),false,cursor);
-    heatFace(0);
   }
+}
+function updateSoundButton(ready) {
+  $('sound').setAttribute('aria-pressed',String(sound.enabled));
+  $('sound').querySelector('span').textContent=!sound.enabled?'SOUND OFF':ready?'SOUND ON':'RETRY SOUND';
 }
 $('start').onclick=start; $('how').onclick=how;
 $('tap').onclick=()=>act();
@@ -182,10 +227,20 @@ stage.addEventListener('pointerdown',e=>{
 });
 stage.addEventListener('contextmenu',e=>{if (mode==='playing') e.preventDefault();});
 $('sound').onclick=async()=>{
-  sound.enabled=!sound.enabled;
-  if (sound.enabled) await sound.init();
-  $('sound').setAttribute('aria-pressed',String(sound.enabled));
-  $('sound').querySelector('span').textContent='SOUND '+(sound.enabled?'ON':'OFF');
+  if (sound.enabled && sound.ctx?.state==='running') {
+    sound.enabled=false;
+    sound.stop();
+    updateSoundButton(false);
+    return;
+  }
+  sound.enabled=true;
+  sound.stop();
+  const ready=await sound.init();
+  updateSoundButton(ready);
+  if (ready && mode==='playing') {
+    for (const event of events) sound.beat(event.index,event.time-elapsed());
+    schedulePlacements(elapsed());
+  }
 };
 window.addEventListener('keydown',e=>{
   if (e.code==='Space' && mode==='title' && overlay.hidden && document.activeElement===document.body) {

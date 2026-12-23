@@ -32,7 +32,7 @@ export function makePattern(seconds, random = Math.random) {
   const level = Math.floor(seconds / 20);
   if (level >= 1 && random() < Math.min(0.26, 0.10 + level * 0.025)) return { fake: true, pieces: [] };
   const roll = random();
-  const count = level === 0 ? (roll < 0.8 ? 1 : 2) : level === 1 ? (roll < 0.35 ? 1 : roll < 0.8 ? 2 : 3) : (roll < 0.15 ? 1 : roll < 0.48 ? 2 : 3);
+  const count = level === 0 ? (roll < 0.4 ? 1 : 2) : level === 1 ? (roll < 0.35 ? 1 : roll < 0.8 ? 2 : 3) : (roll < 0.15 ? 1 : roll < 0.48 ? 2 : 3);
   // Wasabi appears between two sushi pieces on the same plate.
   if (level >= 1 && random() < 0.24) {
     return { fake: false, pieces: [
@@ -44,4 +44,12 @@ export function makePattern(seconds, random = Math.random) {
   return { fake: false, pieces: Array.from({ length: count }, () => ({
     kind: 'sushi', type: Math.floor(random() * 4)
   })) };
+}
+
+// Offsets are measured in beats. The response repeats them one bar later.
+export function rhythmOffsets(count, level, random = Math.random) {
+  if (count <= 1) return [0];
+  if (level < 1) return Array.from({length:count}, (_,i)=>i);
+  const patterns=count===2?[[0,1],[0,1.5],[0,2]]:[[0,1,2],[0,.5,1.5],[0,1.5,2]];
+  return patterns[Math.floor(random()*patterns.length)].slice();
 }
