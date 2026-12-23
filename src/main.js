@@ -7,9 +7,9 @@ const sound=new Sound();
 $('scene').innerHTML=sceneMarkup();
 const stage=$('stage'), overlay=$('overlay'), dialog=$('dialog');
 let mode='title', state=initialState(), pattern=null;
-let activeSince=0, cursor=0, nextServeAt=0, strikeTimer;
+let activeSince=0, cursor=0, nextServeAt=0, strikeTimer, reactionUntil=-Infinity;
 let origin=0, frozen=0, nextBeat=0, beatIndex=0, events=[], lastBeat=-1, lastInput=-Infinity, lastBeatTime=0, beatLength=60/88;
-let flashTimer, motionTimer, spiceTimer, previousFocus=null;
+let motionTimer, previousFocus=null;
 const now=()=>performance.now()/1000;
 const elapsed=()=>mode==='playing'?now()-origin:frozen;
 $('beat-track').innerHTML=Array.from({length:4},()=>'<i></i>').join('');
@@ -48,7 +48,7 @@ function flash(result) {
   void el.offsetWidth; el.classList.add('show');
 }
 function finish() {
-  frozen=elapsed(); mode='over'; sound.stop(); sound.effect('anger'); stage.classList.remove('eat','spicy'); stage.classList.add('angry'); expression(3);
+  frozen=elapsed(); mode='over'; sound.stop(); sound.effect('anger'); stage.classList.remove('eat','flick','toss'); stage.classList.add('angry'); expression(3);
   showDialog('<small>END OF SERVICE</small><h2>GAME OVER</h2><p>“The rhythm, please!”</p><div class="results">'+
     [['Total Score',state.score],['Highest Combo',state.best],['Perfect',state.perfect],['Good',state.good],['Miss',state.miss],['Sushi Eaten',state.eaten],['Wasabi Flicked',state.wasabi]].map(([label,value])=>'<div>'+label+' <strong>'+value+'</strong></div>').join('')+
     '</div><div class="actions"><button class="primary" id="retry">RETRY</button><button class="secondary" id="back">TITLE</button></div>');
@@ -73,7 +73,7 @@ async function start() {
   const audioReady=await sound.init();
   updateSoundButton(audioReady);
   state=initialState(); pattern=null; cursor=0; activeSince=0; nextServeAt=0; frozen=0;
-  clearTimeout(strikeTimer); heatFace(0);
+  clearTimeout(strikeTimer); reactionUntil=-Infinity; heatFace(0);
   nextBeat=.15; beatIndex=0; events=[]; lastBeat=-1; lastInput=-Infinity; lastBeatTime=0; beatLength=60/88;
   stage.className='stage playing';
   $('title').hidden=true; $('hud').hidden=false; $('rhythm').hidden=false; $('phase-cue').hidden=false; $('tap').hidden=false; $('flick-tap').hidden=false;
@@ -92,16 +92,25 @@ async function resume() {
   updateSoundButton(ready);
   if (mode!=='paused') return;
   origin=now()-frozen; mode='playing'; closeDialog();
-  for (const event of events) sound.beat(event.index,event.time-frozen);
+  for (const event of events) sound.beat(event.index,event.time-frozen,event.length);
   schedulePlacements(frozen);
 }
 function how() {
-  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Listen while the chef places each piece. When YOUR TURN appears, repeat the same rhythm with SPACE or left click.</li><li>When the marker reaches plain wasabi, press X or right click to flick it away.</li><li>Act on the beat for a PERFECT or GOOD. The response gives you one second of calm, then the chef grows impatient. At three seconds the chef strikes.</li><li>Leave empty plates alone. Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
+  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Listen while the chef places each piece. When YOUR TURN appears, repeat the same rhythm with SPACE or left click.</li><li>Press X or right click to flick plain wasabi away. Using either on sushi throws it and upsets the chef.</li><li>Act on the beat for a PERFECT or GOOD. The response gives you one second of calm, then the chef grows impatient. At three seconds the chef strikes.</li><li>Leave empty plates alone. Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
   $('close').onclick=closeDialog;
+}
+function reactionHeat(t) {
+  return Math.max(0,Math.min(1,(reactionUntil-t)/.5));
+}
+function playMotion(motion) {
+  // Only one hand animation may control the hand at a time.
+  stage.classList.remove('eat','flick','toss');
+  void stage.offsetWidth;
+  stage.classList.add(motion);
 }
 function resolvePlate(t) {
   pattern=null; cursor=0; nextServeAt=t+.3;
-  heatFace(0);
+  heatFace(reactionHeat(t));
 }
 function strike() {
   if (mode!=='playing') return;
@@ -114,7 +123,7 @@ function strike() {
     if (state.over) { finish(); return; }
     heatFace(0);
     origin=now()-frozen; mode='playing';
-    for (const event of events) sound.beat(event.index,event.time-frozen);
+    for (const event of events) sound.beat(event.index,event.time-frozen,event.length);
   },950);
 }
 function schedulePlacements(t) {
@@ -141,6 +150,7 @@ function beginPhrase(event) {
   updateHud();
 }
 function process(t) {
+  heatFace(reactionHeat(t));
   while (events.length && events[0].time<=t && mode==='playing') {
     const event=events.shift();
     lastBeat=event.index; lastBeatTime=event.time; beatLength=event.length;
@@ -166,7 +176,7 @@ function process(t) {
   $('phase-cue').textContent=responding?'YOUR TURN':'LISTEN';
   if (!responding) return;
   const age=t-pattern.responseStart;
-  heatFace(Math.max(0,Math.min(1,(age-1)/2)));
+  heatFace(Math.max(reactionHeat(t),Math.max(0,Math.min(1,(age-1)/2))));
   if (age>=3) strike();
 }
 function frame() {
@@ -175,7 +185,7 @@ function frame() {
     while (nextBeat<t+.12) {
       const length=60/bpmAt(nextBeat);
       events.push({time:nextBeat,index:beatIndex,length});
-      sound.beat(beatIndex,nextBeat-t);
+      sound.beat(beatIndex,nextBeat-t,length);
       nextBeat+=length; beatIndex++;
     }
     process(t);
@@ -194,19 +204,31 @@ function act(flick=false) {
   process(t);
   if (mode!=='playing') return;
   const item=pattern?.pieces[cursor];
-  if (!pattern || pattern.fake || !pattern.responding || !item || (item.kind==='wasabi')!==flick) {
+  if (!pattern || pattern.fake || !pattern.responding || !item) {
     score('MISS');
     return;
   }
-  const result=judge(t-pattern.targets[cursor],pattern.placeTimes.length>1
-    ? (pattern.responseStart-activeSince)/4 : beatLength);
-  animateBite(item,cursor,pattern.pieces.length,flick);
-  sound.effect(flick?'flick':'bite');
-  const motion=flick?'flick':'eat';
-  stage.classList.remove(motion); void stage.offsetWidth; stage.classList.add(motion);
-  cursor++;
-  score(result,flick);
+  const throwing=flick && item.kind==='sushi';
+  if (!throwing && (item.kind==='wasabi')!==flick) {
+    score('MISS');
+    return;
+  }
+  if (throwing) {
+    animateBite(item,cursor,pattern.pieces.length,false,true);
+    sound.effect('toss');
+    playMotion('toss');
+    reactionUntil=t+1.5;
+    score('MISS');
+    heatFace(1);
+  } else {
+    const result=judge(t-pattern.targets[cursor],(pattern.responseStart-activeSince)/4);
+    animateBite(item,cursor,pattern.pieces.length,flick);
+    sound.effect(flick?'flick':'bite');
+    playMotion(flick?'flick':'eat');
+    score(result,flick);
+  }
   if (mode!=='playing') return;
+  cursor++;
   if (cursor>=pattern.pieces.length) {
     drawPlate([]);
     resolvePlate(t);
@@ -238,7 +260,7 @@ $('sound').onclick=async()=>{
   const ready=await sound.init();
   updateSoundButton(ready);
   if (ready && mode==='playing') {
-    for (const event of events) sound.beat(event.index,event.time-elapsed());
+    for (const event of events) sound.beat(event.index,event.time-elapsed(),event.length);
     schedulePlacements(elapsed());
   }
 };

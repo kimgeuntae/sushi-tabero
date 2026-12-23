@@ -92,7 +92,7 @@ export function expression(level) {
   ['#brow-l','#brow-r','#mouth'].forEach((id,i)=>document.querySelector(id).setAttribute('d',brows[i]));
 }
 
-export function animateBite(piece, index, count, flick=false) {
+export function animateBite(piece, index, count, flick=false, throwing=false) {
   const svg=document.querySelector('.scene svg');
   const ns='http://www.w3.org/2000/svg';
   const outer=document.createElementNS(ns,'g');
@@ -102,14 +102,18 @@ export function animateBite(piece, index, count, flick=false) {
   sushi.setAttribute('href',flick?'#wasabi':'#sushi'+piece.type);
   moving.append(sushi); outer.append(moving); svg.append(outer);
   if (!moving.animate) { outer.remove(); return; }
-  const animation=moving.animate(flick?[
+  const animation=moving.animate(throwing?[
+    {transform:'translate(0px, 0px) rotate(0deg) scale(1)',opacity:1},
+    {transform:'translate(130px, -140px) rotate(210deg) scale(1)',opacity:1,offset:.45},
+    {transform:'translate(340px, -40px) rotate(480deg) scale(.65)',opacity:0}
+  ]:flick?[
     {transform:'translate(0px, 0px) scale(1)',opacity:1},
     {transform:'translate(330px, -180px) rotate(180deg) scale(.8)',opacity:0}
   ]:[
     {transform:'translate(0px, 0px) scale(1)',opacity:1},
     {transform:'translate(0px, 55px) scale(1.12)',opacity:1,offset:.55},
     {transform:'translate(0px, 205px) scale(1.5)',opacity:0}
-  ],{duration:290,easing:'ease-in-out'});
+  ],{duration:throwing?440:290,easing:'ease-in-out'});
   animation.onfinish=()=>outer.remove();
 }
 

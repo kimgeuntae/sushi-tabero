@@ -17,7 +17,7 @@ test('successful bites score, build combo and track wasabi',()=>{
   record(s,'PERFECT'); record(s,'GOOD',true);
   assert.equal(s.score,170);
   assert.equal(s.combo,2); assert.equal(s.best,2);
-  assert.equal(s.eaten,2); assert.equal(s.wasabi,1);
+  assert.equal(s.eaten,1); assert.equal(s.wasabi,1);
   record(s,'MISS');
   assert.equal(s.combo,0); assert.equal(s.best,2); assert.equal(s.anger,35);
   record(s,'PERFECT'); assert.equal(s.anger,32);

@@ -75,17 +75,22 @@ export class Sound {
     for (const voice of this.voices) { try { voice.stop(); } catch {} }
     this.voices.clear();
   }
-  beat(index, delay) {
+  beat(index, delay, beatLength=60/88) {
     if (!this.ctx) return;
     const t=this.ctx.currentTime+Math.max(0,delay);
     const melody=[62,65,67,69,67,65,62,60,62,65,69,72,69,67,65,62];
+    const roots=[38,36,41,38];
     const hz=n=>440*Math.pow(2,(n-69)/12);
-    if (index%4===0) this.tone(150,.23,'sine',.25,t,48);
-    else this.tone(index%2===0?220:390,.055,'triangle',.07,t,150);
-    const n=melody[index%melody.length];
-    this.tone(hz(n),.24,'triangle',.095,t,hz(n)*.998);
-    this.tone(hz(n)*2,.11,'sine',.03,t);
-    if (index%4===0) this.tone(hz(n-24),.42,'sine',.11,t);
+    const step=index%16, root=roots[Math.floor(step/4)];
+    // Taiko pulse, plucked melody, bass and an offbeat accompaniment.
+    if (index%4===0) this.tone(150,.23,'sine',.23,t,48);
+    else this.tone(index%2===0?220:390,.055,'triangle',.055,t,150);
+    const n=melody[step];
+    this.tone(hz(n),.25,'triangle',.10,t,hz(n)*.998);
+    this.tone(hz(n)*2,.10,'sine',.028,t);
+    if (index%2===0) this.tone(hz(root),.32,'sine',.12,t);
+    const off=t+beatLength*.5;
+    this.tone(hz(root+24+(index%2===0?7:12)),.13,'triangle',.036,off);
   }
   effect(kind, delay=0) {
     if (!this.ctx) return;
@@ -105,6 +110,10 @@ export class Sound {
     if (kind==='bite') {
       this.click(t,1100,.12);
       this.tone(190,.065,'triangle',.11,t,85);
+    }
+    if (kind==='toss') {
+      this.click(t,550,.1);
+      this.tone(620,.22,'triangle',.09,t,170);
     }
     if (kind==='flick') this.tone(440,.18,'triangle',.1,t,1100);
     if (kind==='anger') {
