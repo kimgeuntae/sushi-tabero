@@ -1,10 +1,16 @@
 // Each piece crosses the same point on the rail at its scheduled beat.
 export const RAIL = Object.freeze({ target:260, y:475, perBeat:190, spacing:95, travel:4, subdivision:.5 });
 
-export function makeRailPhrase(start, beat, seconds, random=Math.random) {
-  const level=Math.floor(seconds/20);
+export function railBpm(combo) {
+  return Math.min(200,88+Math.floor(combo/4)*6);
+}
+
+export function makeRailPhrase(start, beat, seconds, combo=0, random=Math.random) {
+  const level=Math.floor(Math.max(seconds/20,combo/8));
+  const intensity=Math.min(1,combo/24);
   const count=level===0?(random()<.55?1:2):(random()<.35?2:random()<.65?3:1);
-  const gaps=count===3?(random()<.5?[0,2,4]:[0,2.5,5]):count===2?(random()<.5?[0,2]:[0,3]):[0];
+  const gap=random()<intensity?2:3;
+  const gaps=count===3?[0,gap,gap*2]:count===2?[0,gap]:[0];
   const plates=gaps.map((gap,plateIndex)=>{
     const size=level===0?(random()<.7?1:2):1+Math.floor(random()*3);
     const mixed=level>=1 && random()<.22;
@@ -19,7 +25,7 @@ export function makeRailPhrase(start, beat, seconds, random=Math.random) {
     }));
     return {id:plateIndex,spawn,beat,notes,first,visible:false,missed:false};
   });
-  return {plates,next:plates.at(-1).spawn+2.5*beat};
+  return {plates,next:plates.at(-1).spawn+(3-intensity)*beat};
 }
 
 export function railX(plate,t) {

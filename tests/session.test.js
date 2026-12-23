@@ -50,7 +50,7 @@ test('sound defaults on and schedules music and effects when the audio context r
 });
 
 test('rail pieces cross the target in order and consumed pieces are skipped',()=>{
-  const phrase=makeRailPhrase(10,60/88,25,()=>.1);
+  const phrase=makeRailPhrase(10,60/88,25,8,()=>.1);
   const plate=phrase.plates[0];
   assert.deepEqual(plate.notes.map(n=>n.kind),['sushi','wasabi','sushi']);
   for (let i=0;i<plate.notes.length;i++) {

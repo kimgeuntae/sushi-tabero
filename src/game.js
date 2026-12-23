@@ -8,7 +8,7 @@ export function judge(delta, beat, strict = false) {
   return 'MISS';
 }
 export function initialState() {
-  return { score: 0, combo: 0, best: 0, perfect: 0, good: 0, miss: 0, eaten: 0, wasabi: 0, anger: 0, over: false };
+  return { score: 0, combo: 0, best: 0, perfect: 0, good: 0, miss: 0, eaten: 0, wasabi: 0, avoided: 0, anger: 0, over: false };
 }
 export function record(state, result, spicy = false) {
   if (state.over) return state;

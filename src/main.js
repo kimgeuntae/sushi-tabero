@@ -1,8 +1,8 @@
-import { initialState, record, judge, bpmAt, SETTINGS } from './game.js';
+import { initialState, record, SETTINGS } from './game.js';
 import { Sound } from './audio.js';
 import { sceneMarkup, drawPlate, expression, heatFace } from './scene.js';
-import { railPlateMarkup, railHand, railFlight } from './rail-scene.js';
-import { RAIL, makeRailPhrase, railX, nearestNote } from './rail.js';
+import { railPlateMarkup, railHand, railFlight, railBurst } from './rail-scene.js';
+import { RAIL, makeRailPhrase, railX, nearestNote, railBpm } from './rail.js';
 
 const $=id=>document.getElementById(id);
 const sound=new Sound();
@@ -33,13 +33,13 @@ function closeDialog() {
 function clearRail() {
   $('rail-plates').innerHTML='';
   $('rail-flight').innerHTML='';
+  $('rail-effects').innerHTML='';
   plates=[];
 }
 function title() {
   mode='title'; sound.stop(); clearRail(); events=[];
   stage.className='stage';
   $('title').hidden=false; $('hud').hidden=true;
-  $('tap').hidden=true; $('flick-tap').hidden=true;
   $('feedback').className='feedback';
   heatFace(0); expression(0); drawPlate([{type:0},{type:1}]);
   closeDialog(); fitScene(); $('start').focus();
@@ -57,7 +57,7 @@ function flash(result) {
 function finish() {
   frozen=elapsed(); mode='over'; sound.stop(); sound.effect('anger'); heatFace(1);
   showDialog('<small>END OF SERVICE</small><h2>GAME OVER</h2><p>“The rhythm, please!”</p><div class="results">'+
-    [['Total Score',state.score],['Highest Combo',state.best],['Perfect',state.perfect],['Good',state.good],['Miss',state.miss],['Sushi Eaten',state.eaten],['Wasabi Flicked',state.wasabi]].map(([label,value])=>'<div>'+label+' <strong>'+value+'</strong></div>').join('')+
+    [['Total Score',state.score],['Highest Combo',state.best],['Perfect',state.perfect],['Good',state.good],['Miss',state.miss],['Sushi Eaten',state.eaten],['Wasabi Avoided',state.avoided]].map(([label,value])=>'<div>'+label+' <strong>'+value+'</strong></div>').join('')+
     '</div><div class="actions"><button class="primary" id="retry">RETRY</button><button class="secondary" id="back">TITLE</button></div>');
   $('retry').onclick=start; $('back').onclick=title;
 }
@@ -87,7 +87,6 @@ async function start() {
   lastInput=-Infinity; reactionUntil=-Infinity;
   stage.className='stage playing';
   $('title').hidden=true; $('hud').hidden=false;
-  $('tap').hidden=false; $('flick-tap').hidden=false;
   $('feedback').className='feedback';
   heatFace(0); hud(); fitScene();
   origin=now(); mode='playing';
@@ -111,7 +110,7 @@ function pause() {
   } else if (mode==='paused') resume();
 }
 function how() {
-  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Watch the plates travel from the chef on the right toward the gold circle.</li><li>As each sushi crosses the circle, press SPACE or left click to eat it.</li><li>Press X or right click to flick wasabi away. Throwing sushi makes the chef angry.</li><li>Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
+  showDialog('<small>COUNTER GUIDE</small><h2>HOW TO PLAY</h2><ul><li>Watch the plates travel from the chef on the right toward the gold circle.</li><li>As each sushi crosses the circle, press SPACE or left click to eat it.</li><li>Let wasabi pass through the circle without pressing anything.</li><li>Three misses end the service. ESC pauses the game.</li></ul><button class="primary" id="close">GOT IT</button>');
   $('close').onclick=closeDialog;
 }
 function addPlate(plate) {
@@ -131,7 +130,7 @@ function process(t) {
   while (events.length && events[0].time<=t && mode==='playing') {
     const event=events.shift();
     if (event.time+1e-7>=nextPhrase) {
-      const phrase=makeRailPhrase(event.time,event.length,event.time);
+      const phrase=makeRailPhrase(event.time,event.length,event.time,state.combo);
       plates.push(...phrase.plates);
       nextPhrase=phrase.next;
       // Schedule the first tap now and the remaining plate taps in advance.
@@ -145,9 +144,13 @@ function process(t) {
     for (let i=0;i<plate.notes.length;i++) {
       const note=plate.notes[i];
       if (note.status==='pending' && t-note.target>goodWindow(plate)) {
-        note.status='missed';
-        plate.element.querySelector('[data-note="'+i+'"]')?.setAttribute('visibility','hidden');
-        if (!plate.missed) { plate.missed=true; score('MISS'); }
+        if (note.kind==='wasabi') {
+          note.status='passed';
+          state.avoided++;
+        } else {
+          note.status='missed';
+          if (!plate.missed) { plate.missed=true; score('MISS'); }
+        }
       }
     }
   }
@@ -164,7 +167,7 @@ function frame() {
   if (mode==='playing') {
     const t=elapsed();
     while (nextBeat<t+.12) {
-      const length=60/bpmAt(nextBeat);
+      const length=60/railBpm(state.combo);
       events.push({time:nextBeat,index:beatIndex,length});
       sound.beat(beatIndex,nextBeat-t,length);
       nextBeat+=length; beatIndex++;
@@ -174,42 +177,37 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-function act(flick=false) {
+function act() {
   if (mode!=='playing') return;
   const t=elapsed();
   if (t-lastInput<SETTINGS.inputGap) return;
   lastInput=t; process(t);
   if (mode!=='playing') return;
+  railHand();
   const hit=nearestNote(plates,t);
   if (!hit || Math.abs(hit.delta)>goodWindow(hit.plate)) {
-    railHand(flick?'flick':'eat'); sound.effect(flick?'flick':'bite');
-    score('MISS'); return;
+    sound.effect('bite'); score('MISS'); return;
   }
   const {plate,note,index,delta}=hit;
-  const throwing=flick && note.kind==='sushi';
-  const wrong=!flick && note.kind==='wasabi';
-  railHand(throwing?'toss':flick?'flick':'eat');
+  if (note.kind==='wasabi') {
+    // The wasabi remains visible on the moving plate.
+    note.status='failed';
+    sound.effect('bite'); plate.missed=true; score('MISS'); return;
+  }
   note.status='taken';
   plate.element?.querySelector('[data-note="'+index+'"]')?.setAttribute('visibility','hidden');
   stage.classList.remove('rail-hit'); void stage.offsetWidth; stage.classList.add('rail-hit');
-  if (throwing || wrong) {
-    plate.missed=true;
-    if (throwing) { railFlight(note,'toss'); sound.effect('toss'); }
-    else sound.effect('bite');
-    score('MISS'); heatFace(1); return;
-  }
-  railFlight(note,flick?'flick':'eat');
-  sound.effect(flick?'flick':'echo');
-  if (!flick) sound.effect('bite',.045);
-  score(judge(delta,plate.beat),flick);
+  railFlight(note);
+  const centered=Math.abs(delta)<=Math.min(.045,plate.beat*.07);
+  if (centered) railBurst();
+  sound.effect('echo'); sound.effect('bite',.045);
+  score(centered?'PERFECT':'GOOD');
 }
 $('start').onclick=start; $('how').onclick=how;
-$('tap').onclick=()=>act(); $('flick-tap').onclick=()=>act(true);
 stage.addEventListener('pointerdown',e=>{
-  if (mode!=='playing' || e.target.closest('button') || ![0,2].includes(e.button)) return;
-  e.preventDefault(); act(e.button===2);
+  if (mode!=='playing' || e.target.closest('button') || e.button!==0) return;
+  e.preventDefault(); act();
 });
-stage.addEventListener('contextmenu',e=>{if (mode==='playing') e.preventDefault();});
 $('sound').onclick=async()=>{
   if (sound.enabled && sound.ctx?.state==='running') {
     sound.enabled=false; sound.stop(); updateSoundButton(false); return;
@@ -226,8 +224,8 @@ window.addEventListener('keydown',e=>{
   if (e.code==='Space' && mode==='title' && overlay.hidden && document.activeElement===document.body) {
     e.preventDefault(); if (!e.repeat) start(); return;
   }
-  if ((e.code==='Space' || e.code==='KeyX') && mode==='playing') {
-    e.preventDefault(); if (!e.repeat) act(e.code==='KeyX');
+  if (e.code==='Space' && mode==='playing') {
+    e.preventDefault(); if (!e.repeat) act();
   }
   if (e.code==='Escape' && !e.repeat) {
     if (mode==='playing' || mode==='paused') pause();

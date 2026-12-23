@@ -28,7 +28,7 @@ export function railSceneMarkup() {
     '<path d="M505 680l-24-39q-13-22-35-34l-38-23q-12-9-20-5-8 5-1 14l20 20-35-14q-13-5-18 3-4 8 9 16l41 24 18 38z" fill="url(#skin)"/>',
     '<path d="M389 594l28 19m-17-25 26 19" fill="none" stroke="#a66a4e" stroke-width="2"/>',
     '<path d="M431 659l54-24 27 45h-81z" fill="#eee1c3"/>',
-    '</g><g id="rail-flight"></g></g>'
+    '</g><g id="rail-effects" pointer-events="none"></g><g id="rail-flight"></g></g>'
   ].join('');
 }
 
@@ -44,27 +44,62 @@ export function railPlateMarkup(plate) {
     }).join('')+'</g>';
 }
 
-export function railHand(kind) {
+export function railHand() {
   const hand=document.querySelector('#rail-player-hand');
   hand.getAnimations().forEach(a=>a.cancel());
-  const reach=kind==='flick'?'translate(-125px,-115px) rotate(8deg)':'translate(-125px,-115px)';
   hand.animate([
     {transform:'translate(0,0)'},
-    {transform:reach,offset:.38},
-    {transform:kind==='toss'?'translate(-80px,-145px) rotate(20deg)':'translate(-110px,-85px)',offset:.65},
+    {transform:'translate(-125px,-115px)',offset:.38},
+    {transform:'translate(-110px,-85px)',offset:.65},
     {transform:'translate(0,0)'}
   ],{duration:290,easing:'ease-in-out'});
 }
 
-export function railFlight(note,kind) {
+export function railFlight(note) {
   const ns='http://www.w3.org/2000/svg';
   const outer=document.createElementNS(ns,'g'), moving=document.createElementNS(ns,'g');
   const art=document.createElementNS(ns,'use');
   outer.setAttribute('transform','translate(260 455)');
-  art.setAttribute('href',note.kind==='wasabi'?'#wasabi':'#sushi'+note.type);
+  art.setAttribute('href','#sushi'+note.type);
   moving.append(art); outer.append(moving); document.querySelector('#rail-flight').append(outer);
-  const end=kind==='eat'?'translate(-25px,190px) scale(1.5)':'translate(260px,-120px) rotate(400deg)';
-  const animation=moving.animate([{transform:'translate(0,0)',opacity:1},{transform:end,opacity:0}],
-    {duration:kind==='eat'?280:420,easing:'ease-out'});
+  const animation=moving.animate([
+    {transform:'translate(0,0)',opacity:1},
+    {transform:'translate(-25px,190px) scale(1.5)',opacity:0}
+  ],{duration:280,easing:'ease-out'});
   animation.onfinish=()=>outer.remove();
+}
+
+// A centered hit releases two gold rings and a small spray of rice grains.
+export function railBurst() {
+  const ns='http://www.w3.org/2000/svg';
+  const group=document.createElementNS(ns,'g');
+  group.setAttribute('transform','translate(260 455)');
+  document.querySelector('#rail-effects').append(group);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i=0;i<2;i++) {
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('r',String(22+i*10));
+    ring.setAttribute('fill','none');
+    ring.setAttribute('stroke',i?'#fff3b7':'#ffb64e');
+    ring.setAttribute('stroke-width',i?'3':'5');
+    group.append(ring);
+    const animation=ring.animate([
+      {transform:'scale(.55)',opacity:1},
+      {transform:reduced?'scale(1)':'scale(2.5)',opacity:0}
+    ],{duration:360+i*80,easing:'ease-out'});
+    if (i===1) animation.onfinish=()=>group.remove();
+  }
+  if (reduced) return;
+  for (let i=0;i<14;i++) {
+    const angle=i*Math.PI*2/14, distance=58+(i%3)*13;
+    const grain=document.createElementNS(ns,'ellipse');
+    grain.setAttribute('rx',i%2?'4':'6');
+    grain.setAttribute('ry',i%2?'2':'2.5');
+    grain.setAttribute('fill',i%3?'#ffe5a1':'#fff7d5');
+    group.append(grain);
+    grain.animate([
+      {transform:'translate(0,0) rotate(0deg)',opacity:1},
+      {transform:'translate('+(Math.cos(angle)*distance)+'px,'+(Math.sin(angle)*distance*.72)+'px) rotate('+(i*57)+'deg)',opacity:0}
+    ],{duration:360,easing:'ease-out'});
+  }
 }
