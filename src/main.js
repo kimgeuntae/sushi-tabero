@@ -2,7 +2,7 @@ import { initialState, record, SETTINGS } from './game.js';
 import { Sound } from './audio.js';
 import { sceneMarkup, drawPlate, expression, heatFace } from './scene.js';
 import { railPlateMarkup, railHand, railFlight, railBurst, shrinkGiant, railCombo } from './rail-scene.js';
-import { RAIL, makeRailPhrase, railX, nearestNote, railBpm } from './rail.js';
+import { RAIL, makeRailPhrase, railX, nearestNote, railBpm, giantWindow } from './rail.js';
 
 const $=id=>document.getElementById(id);
 const sound=new Sound();
@@ -162,7 +162,7 @@ function process(t) {
   if (mode==='playing') heatFace(Math.max(0,Math.min(1,(reactionUntil-t)/.5)));
 }
 function goodWindow(plate) {
-  if (plate.notes[0].kind==='giant') return Math.max(.25,Math.min(.42,plate.beat*.6));
+  if (plate.notes[0].kind==='giant') return giantWindow(plate.beat);
   return SETTINGS.good*Math.min(1,plate.beat/(60/88));
 }
 function frame() {

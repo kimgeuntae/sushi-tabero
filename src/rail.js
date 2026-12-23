@@ -11,9 +11,14 @@ export function makeRailPhrase(start, beat, seconds, eaten=0, random=Math.random
   const count=level===0?(random()<.55?1:2):(random()<.35?2:random()<.65?3:1);
   const gap=random()<intensity?2:3;
   const gaps=count===3?[0,gap,gap*2]:count===2?[0,gap]:[0];
+  let previousGap=0, previousGiant=false;
   const plates=gaps.map((gap,plateIndex)=>{
-    const spawn=start+gap*beat;
-    if (eaten>=12 && random()<.12) {
+    const giant=eaten>=12 && random()<.12;
+    if (plateIndex===0) previousGap=giant?2:0;
+    else previousGap+=Math.max(gap-gaps[plateIndex-1],giant || previousGiant?4:0);
+    const spawn=start+previousGap*beat;
+    previousGiant=giant;
+    if (giant) {
       const required=4+Math.floor(random()*3);
       const first=spawn+RAIL.travel*beat;
       return {id:plateIndex,spawn,beat,first,visible:false,missed:false,notes:[{
@@ -32,12 +37,23 @@ export function makeRailPhrase(start, beat, seconds, eaten=0, random=Math.random
     }));
     return {id:plateIndex,spawn,beat,notes,first,visible:false,missed:false};
   });
-  return {plates,next:plates.at(-1).spawn+(3-intensity)*beat};
+  return {plates,next:plates.at(-1).spawn+(previousGiant?4:3-intensity)*beat};
+}
+
+export function giantWindow(beat) {
+  return Math.max(.5,Math.min(.75,beat*1.1));
 }
 
 export function railX(plate,t) {
+  // Slow the giant near the target, returning smoothly to normal speed outside it.
+  let remaining=plate.first-t;
+  if (plate.notes[0].kind==='giant') {
+    const zone=giantWindow(plate.beat)*1.5;
+    const u=remaining/zone;
+    if (Math.abs(u)<1) remaining*=1-.35*(1-u*u)**2;
+  }
   const firstOffset=-(plate.notes.length-1)*RAIL.spacing/2;
-  return RAIL.target+RAIL.perBeat*(plate.first-t)/plate.beat-firstOffset;
+  return RAIL.target+RAIL.perBeat*remaining/plate.beat-firstOffset;
 }
 export function noteOffset(index,count) {
   return (index-(count-1)/2)*RAIL.spacing;
